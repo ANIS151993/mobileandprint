@@ -1,1 +1,58 @@
-# mobileandprint
+# Mobile & Print — mobileandprint.com
+
+The website for **Mobile & Print**, a one-stop shop in downtown Bakersfield for everyday tech, printing and office needs: cell phone repair, phone accessories, printing, copying and scanning, office supplies, and fresh coffee and beverages.
+
+📍 1415 18th Street, Suite 120, Bakersfield, CA 93301 · 📞 (747) 206-3611
+🕒 Mon–Thu 8 AM–5 PM · Fri 8 AM–6 PM · Sat 11 AM–6 PM · Sun Closed
+
+Mobile & Print is operated by **T A Infrastructure Inc.**
+
+## What's on the site
+
+| Page | What it does |
+|---|---|
+| `/` | Home: services, repair finder, live price board, open/closed status, map |
+| `/repairs/` | Find your phone (live model list) → pick the repair → book |
+| `/book/` | Repair booking with day and time slots inside opening hours |
+| `/print/` | Printing, copying, scanning, fax, lamination and binding, with live prices |
+| `/office/` | Office supplies and phone accessories |
+| `/cafe/` | Coffee and drinks menu, live prices |
+| `/about/`, `/contact/` | About the shop; hours, directions and map |
+
+Live data comes from the company database (the same one the shop's admin system uses), read in the browser through its public API:
+
+- **Store details and hours**: `stores` where `company_code = 'ta'`, so the open/closed badge follows the hours set in the admin.
+- **Phone models and repair types**: `devices` and `repair_services`.
+- **Price board**: `public_service_menu('ta')`. Change a price in Inventory and the site shows it on the next visit.
+- **Bookings**: `submit_appointment(..., p_company_code => 'ta')`. They land in the admin's Appointments for the Mobile & Print store.
+
+The public API key in `.env.production` is the database's *anon* key. It is designed to be shipped to browsers; row-level security decides what it can read.
+
+## Develop
+
+```bash
+npm ci
+npm run dev        # http://localhost:3100
+npm run build      # static site in ./out
+```
+
+Stack: Next.js 14 (static export), React 18, Tailwind CSS, Framer Motion, Lucide icons, self-hosted Inter and Archivo fonts.
+
+## Deploy (Cloudflare Pages)
+
+Connect this repository in **Cloudflare → Workers & Pages → Create → Pages → Connect to Git**, then:
+
+| Setting | Value |
+|---|---|
+| Framework preset | Next.js (Static HTML Export) |
+| Build command | `npm run build` |
+| Build output directory | `out` |
+| Environment variable | `NODE_VERSION` = `20` |
+
+Add `mobileandprint.com` and `www.mobileandprint.com` under the project's **Custom domains**. Every push to `main` publishes the site. `public/_headers` sets security and cache headers, and `public/_redirects` sets short-link redirects.
+
+## Copyright
+
+© 2026 **[Md Anisur Rahman Chowdhury](https://marcbd.com)**. All rights reserved.
+Website designed and developed by [Md Anisur Rahman Chowdhury](https://marcbd.com) for Mobile & Print (T A Infrastructure Inc.).
+Logos, photos and the Mobile & Print name belong to T A Infrastructure Inc.

@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --font-sans: "Inter Variable";
+  --font-display: "Archivo Variable";
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-white font-sans text-slate-800 antialiased;
+}
+
+::selection {
+  background: #fdb913;
+  color: #0a1633;
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-brand-blue/15 bg-brand-blue/5 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-brand-blue;
+  }
+  .eyebrow-dark {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-brand-yellow;
+  }
+  .h-display {
+    @apply font-display font-extrabold tracking-tight;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition duration-200 focus:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-brand-orange text-white shadow-lg shadow-brand-orange/30 hover:-translate-y-0.5 hover:bg-[#e05a10] focus-visible:ring-brand-orange/30;
+  }
+  .btn-blue {
+    @apply btn bg-brand-blue text-white shadow-lg shadow-brand-blue/25 hover:-translate-y-0.5 hover:bg-[#163b87] focus-visible:ring-brand-blue/30;
+  }
+  .btn-ghost {
+    @apply btn border border-white/20 bg-white/5 text-white backdrop-blur hover:bg-white/10 focus-visible:ring-white/20;
+  }
+  .btn-outline {
+    @apply btn border border-slate-300 bg-white text-brand-navy hover:border-brand-blue hover:text-brand-blue focus-visible:ring-brand-blue/20;
+  }
+  .field {
+    @apply mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/15;
+  }
+  .label {
+    @apply block text-sm font-semibold text-slate-700;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .text-shine {
+    background: linear-gradient(110deg, #fdb913 20%, #fff3cc 40%, #f26b1d 60%, #fdb913 80%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    @apply animate-shine;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
