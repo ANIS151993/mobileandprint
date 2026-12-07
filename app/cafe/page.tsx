@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Coffee, CupSoda, Cookie, Timer } from "lucide-react";
-import { PageHero } from "@/components/PageHero";
 import { PriceBoard } from "@/components/PriceBoard";
 import { Reveal } from "@/components/Motion";
 import { OpenBadge } from "@/components/OpenBadge";
+import { PageHero } from "@/components/PageHero";
+import { Gallery, ParallaxPhoto } from "@/components/Photo";
+import { PHOTOS } from "@/lib/photos";
 
 export const metadata: Metadata = {
   title: "Coffee & Drinks",
@@ -21,17 +23,16 @@ const HIGHLIGHTS = [
 export default function CafePage() {
   return (
     <>
-      <section className="relative overflow-hidden bg-[#1c0f06] text-white">
-        <div aria-hidden className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-brand-orange/30 blur-[120px]" />
-        <div aria-hidden className="absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-[#8b5a2b]/40 blur-[120px]" />
-        <PageHeroInner />
-      </section>
+      <PageHero tone="coffee" photo={PHOTOS.cafePour.src} photoPosition="60% 50%" eyebrow={<><Coffee className="h-3.5 w-3.5" /> Coffee &amp; drinks</>} title="Fresh coffee, right downtown">
+        Stop in for an espresso on the way to work, or a latte while we fix your phone.
+        <div className="mt-6"><OpenBadge dark /></div>
+      </PageHero>
 
       <section className="container-x py-16 lg:py-20">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {HIGHLIGHTS.map((h, i) => (
             <Reveal key={h.title} delay={i * 0.05}>
-              <div className="h-full rounded-3xl border border-amber-900/10 bg-brand-cream p-6">
+              <div className="h-full rounded-3xl border border-amber-900/10 bg-brand-cream p-6 transition duration-300 hover:-translate-y-1 hover:shadow-card">
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#6b3f1d] text-amber-100"><h.icon className="h-5 w-5" /></span>
                 <h2 className="h-display mt-4 text-lg text-[#2a1608]">{h.title}</h2>
                 <p className="mt-1.5 text-sm text-[#5b4636]">{h.body}</p>
@@ -41,7 +42,21 @@ export default function CafePage() {
         </div>
       </section>
 
-      <section className="bg-brand-cream py-16 lg:py-24">
+      <section className="container-x pb-16 lg:pb-24">
+        <Gallery
+          className="grid auto-rows-[10rem] grid-cols-2 gap-3 sm:auto-rows-[13rem] sm:grid-cols-4 sm:gap-4"
+          photos={[
+            { src: PHOTOS.cafeLatte.src, alt: PHOTOS.cafeLatte.alt, caption: "Lattes", span: "col-span-2 row-span-2" },
+            { src: PHOTOS.cafeIced.sm, full: PHOTOS.cafeIced.src, alt: PHOTOS.cafeIced.alt, caption: "Iced coffee", span: "row-span-2" },
+            { src: PHOTOS.cafeEspresso.sm, full: PHOTOS.cafeEspresso.src, alt: PHOTOS.cafeEspresso.alt, caption: "Espresso" },
+            { src: PHOTOS.cafeColdbrew.sm, full: PHOTOS.cafeColdbrew.src, alt: PHOTOS.cafeColdbrew.alt, caption: "Cold brew" },
+            { src: PHOTOS.cafeCappuccino.sm, full: PHOTOS.cafeCappuccino.src, alt: PHOTOS.cafeCappuccino.alt, caption: "Cappuccino", span: "col-span-2" },
+            { src: PHOTOS.cafeMachine.sm, full: PHOTOS.cafeMachine.src, alt: PHOTOS.cafeMachine.alt, caption: "The espresso bar", span: "col-span-2" },
+          ]}
+        />
+      </section>
+
+      <section className="relative overflow-hidden bg-brand-cream py-16 lg:py-24">
         <div className="container-x">
           <Reveal className="max-w-2xl">
             <span className="eyebrow !border-amber-900/15 !bg-amber-900/5 !text-[#6b3f1d]">Menu</span>
@@ -53,28 +68,5 @@ export default function CafePage() {
         </div>
       </section>
     </>
-  );
-}
-
-function PageHeroInner() {
-  return (
-    <div className="container-x relative grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1.2fr,0.8fr]">
-      <div>
-        <Reveal><span className="eyebrow-dark"><Coffee className="h-3.5 w-3.5" /> Coffee &amp; drinks</span></Reveal>
-        <Reveal delay={0.05}><h1 className="h-display mt-5 text-4xl leading-[1.05] sm:text-6xl">Fresh coffee, right downtown</h1></Reveal>
-        <Reveal delay={0.1}>
-          <p className="mt-5 max-w-xl text-lg text-white/75">Stop in for an espresso on the way to work, or a latte while we fix your phone.</p>
-        </Reveal>
-        <Reveal delay={0.15}><div className="mt-6"><OpenBadge dark /></div></Reveal>
-      </div>
-      <Reveal delay={0.15} className="hidden justify-center lg:flex">
-        <div className="relative grid h-64 w-64 place-items-center rounded-full bg-gradient-to-br from-[#8b5a2b] to-[#3a1f0c] shadow-2xl shadow-black/50">
-          <Coffee className="h-28 w-28 text-amber-100" strokeWidth={1.4} />
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="absolute -top-6 h-14 w-2 animate-floaty rounded-full bg-white/20 blur-sm" style={{ left: `${40 + i * 10}%`, animationDelay: `${i * 0.8}s` }} />
-          ))}
-        </div>
-      </Reveal>
-    </div>
   );
 }

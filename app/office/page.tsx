@@ -5,6 +5,8 @@ import { PageHero } from "@/components/PageHero";
 import { PriceBoard } from "@/components/PriceBoard";
 import { Reveal, SpotlightCard } from "@/components/Motion";
 import { SITE } from "@/lib/site";
+import { Gallery, ParallaxPhoto } from "@/components/Photo";
+import { PHOTOS } from "@/lib/photos";
 
 export const metadata: Metadata = {
   title: "Office Supplies & Phone Accessories",
@@ -33,7 +35,7 @@ const PHONE = [
 export default function OfficePage() {
   return (
     <>
-      <PageHero eyebrow={<><Paperclip className="h-3.5 w-3.5" /> Office · Accessories</>} title="Office supplies & phone accessories" image="/images/office-supplies.webp">
+      <PageHero eyebrow={<><Paperclip className="h-3.5 w-3.5" /> Office · Accessories</>} title="Office supplies & phone accessories" photo={PHOTOS.officeFlatlay.src} photoPosition="70% 50%">
         The everyday basics for the desk and the phone — pick them up while you print, or while we fix your phone.
       </PageHero>
 
@@ -53,13 +55,24 @@ export default function OfficePage() {
             </Reveal>
           ))}
         </div>
+        <Gallery
+          className="mt-10 grid auto-rows-[10rem] grid-cols-2 gap-3 sm:auto-rows-[13rem] sm:grid-cols-4 sm:gap-4"
+          photos={[
+            { src: PHOTOS.officeFlatlay.src, alt: PHOTOS.officeFlatlay.alt, caption: "Desk basics", span: "col-span-2 row-span-2" },
+            { src: PHOTOS.officeNotes.sm, full: PHOTOS.officeNotes.src, alt: PHOTOS.officeNotes.alt, caption: "Sticky notes & highlighters", span: "row-span-2" },
+            { src: PHOTOS.officeClips.sm, full: PHOTOS.officeClips.src, alt: PHOTOS.officeClips.alt, caption: "Clips & fasteners" },
+            { src: PHOTOS.printPaper.sm, full: PHOTOS.printPaper.src, alt: PHOTOS.printPaper.alt, caption: "Paper & card" },
+          ]}
+        />
         <div className="mt-10">
           <PriceBoard departments={["office"]} emptyNote="Stock changes often — pop in or call us to check we have what you need." />
         </div>
       </section>
 
-      <section className="bg-gradient-to-br from-brand-blue to-brand-navy py-16 text-white lg:py-24">
-        <div className="container-x">
+      <section className="relative overflow-hidden bg-brand-navy py-16 text-white lg:py-24">
+        <ParallaxPhoto src={PHOTOS.accBright.src} className="!absolute inset-0" strength={70} imgClassName="opacity-50" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-brand-navy via-brand-navy/90 to-brand-blue/50" />
+        <div className="container-x relative">
           <Reveal className="max-w-2xl">
             <span className="eyebrow-dark">Phone accessories</span>
             <h2 className="h-display mt-4 text-3xl sm:text-4xl">Cases, chargers, cables &amp; more</h2>
@@ -75,6 +88,13 @@ export default function OfficePage() {
               </Reveal>
             ))}
           </div>
+          <Reveal className="mt-10 grid gap-4 sm:grid-cols-2">
+            {[PHOTOS.accCases, PHOTOS.accBright].map((p) => (
+              <div key={p.src} className="group overflow-hidden rounded-3xl border border-white/10">
+                <img src={p.sm} alt={p.alt} loading="lazy" className="h-56 w-full object-cover transition duration-700 group-hover:scale-105" />
+              </div>
+            ))}
+          </Reveal>
           <Reveal className="mt-10 flex flex-col gap-3 sm:flex-row">
             <a href={SITE.phoneHref} className="btn-primary">Call to check stock</a>
             <Link href="/contact/" className="btn-ghost">Visit the shop</Link>

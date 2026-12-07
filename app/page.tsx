@@ -1,13 +1,16 @@
 import Link from "next/link";
 import {
-  ArrowRight, BatteryCharging, CalendarCheck, Coffee, Copy, Headphones, MapPin, Paperclip, Phone, Printer,
+  ArrowRight, BatteryCharging, CalendarCheck, Check, Coffee, Copy, CupSoda, Headphones, MapPin, Paperclip, Phone, Printer,
   ScanLine, ShieldCheck, Smartphone, Sparkles, Store, Timer, Wrench,
 } from "lucide-react";
 import { Marquee, Reveal, SpotlightCard } from "@/components/Motion";
 import { OpenBadge } from "@/components/OpenBadge";
 import { RepairFinder } from "@/components/RepairFinder";
 import { PriceBoard } from "@/components/PriceBoard";
-import { HeroPosters } from "@/components/HeroPosters";
+import { HeroCollage } from "@/components/HeroCollage";
+import { LiveStats } from "@/components/LiveStats";
+import { Gallery, ParallaxPhoto, PhotoRibbon, TiltCard } from "@/components/Photo";
+import { PHOTOS, REPAIR_CAPTIONS, REPAIR_PHOTOS } from "@/lib/photos";
 import { VisitCard } from "@/components/VisitCard";
 import { SITE } from "@/lib/site";
 
@@ -28,41 +31,48 @@ const SERVICES = [
     icon: Wrench,
     title: "Cell phone repair",
     body: "Cracked screens, tired batteries, loose charging ports, cameras, speakers and more — for Apple, Samsung, Google, Motorola and others.",
-    img: "/images/phone-repair.webp",
+    img: PHOTOS.repairBench.src,
     cta: "Find your repair",
-    span: "lg:col-span-2 lg:row-span-2",
-    tone: "from-brand-blue to-brand-navy",
+    span: "lg:col-span-2 lg:row-span-2 min-h-[26rem] lg:min-h-[36rem]",
+    tag: "Book online",
   },
   {
     href: "/print/",
     icon: Printer,
     title: "Printing, copying & scanning",
     body: "Black & white or colour, letter to 11×17, scans to email or USB, fax, lamination and binding.",
-    img: "/images/print-copy.webp",
+    img: PHOTOS.printCopier.src,
     cta: "See print prices",
-    span: "lg:col-span-2",
-    tone: "from-brand-orange to-brand-red",
+    span: "lg:col-span-2 min-h-[20rem]",
+    tag: "Walk-in",
   },
   {
     href: "/office/",
     icon: Paperclip,
     title: "Office supplies & accessories",
-    body: "Paper, pens, folders and the everyday desk basics — plus phone cases, chargers and cables.",
-    img: "/images/office-supplies.webp",
+    body: "Paper, pens and desk basics — plus phone cases, chargers and cables.",
+    img: PHOTOS.officeFlatlay.sm,
     cta: "What we stock",
-    span: "",
-    tone: "from-brand-yellow to-brand-orange",
+    span: "min-h-[20rem]",
+    tag: null,
   },
   {
     href: "/cafe/",
     icon: Coffee,
     title: "Coffee & drinks",
-    body: "Espresso, lattes, drip coffee and cold drinks — something good while you wait.",
-    img: null,
+    body: "Espresso, lattes and cold drinks — something good while you wait.",
+    img: PHOTOS.cafePour.sm,
     cta: "See the menu",
-    span: "",
-    tone: "from-[#6b3f1d] to-[#2a1608]",
+    span: "min-h-[20rem]",
+    tag: null,
   },
+] as const;
+
+const BENCH = [
+  "You choose the part quality — and the price that goes with it",
+  "We confirm the price with you before any work starts",
+  "Print, shop or grab a coffee while you wait",
+  "Old batteries disposed of safely",
 ] as const;
 
 const STEPS = [
@@ -135,7 +145,7 @@ export default function HomePage() {
               </div>
             </Reveal>
           </div>
-          <HeroPosters />
+          <HeroCollage />
         </div>
 
         <div className="relative border-t border-white/10 bg-white/[0.03] py-5">
@@ -159,26 +169,75 @@ export default function HomePage() {
         <div className="mt-14 grid gap-5 lg:grid-cols-4">
           {SERVICES.map((s, i) => (
             <Reveal key={s.href} delay={i * 0.06} className={s.span}>
-              <SpotlightCard className={`h-full rounded-[28px] bg-gradient-to-br ${s.tone} text-white shadow-glow`} color="rgba(255,255,255,0.16)">
-                <Link href={s.href} className="flex h-full flex-col">
-                  {s.img && (
-                    <div className={`relative overflow-hidden ${s.href === "/repairs/" ? "h-64 lg:h-auto lg:min-h-[18rem] lg:flex-1" : s.span ? "h-56" : "h-44"}`}>
-                      <img src={s.img} alt="" loading="lazy" className="h-full w-full object-cover object-[50%_30%] transition duration-700 group-hover:scale-105" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                    </div>
+              <TiltCard className="h-full rounded-[28px]" max={5}>
+                <Link href={s.href} className="relative flex h-full flex-col justify-end overflow-hidden rounded-[28px] bg-brand-navy text-white shadow-glow">
+                  <img src={s.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-[1.2s] ease-out group-hover:scale-110" />
+                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-navy via-brand-navy/60 to-brand-navy/0 transition duration-500 group-hover:via-brand-navy/70" />
+                  {s.tag && (
+                    <span className="absolute left-5 top-5 rounded-full bg-brand-yellow px-3 py-1 text-xs font-black uppercase tracking-wider text-brand-navy">{s.tag}</span>
                   )}
-                  <div className={`flex flex-col p-6 sm:p-7 ${s.href === "/repairs/" ? "" : "flex-1"}`}>
+                  <div className="relative p-6 sm:p-7">
                     <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 backdrop-blur"><s.icon className="h-5 w-5" /></span>
-                    <h3 className="h-display mt-4 text-2xl">{s.title}</h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-white/80">{s.body}</p>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-bold">
+                    <h3 className={`h-display mt-4 ${i === 0 ? "text-3xl sm:text-4xl" : "text-2xl"}`}>{s.title}</h3>
+                    <p className="mt-2 max-w-md text-[15px] leading-relaxed text-white/80">{s.body}</p>
+                    <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand-navy transition group-hover:bg-brand-orange group-hover:text-white">
                       {s.cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                     </span>
                   </div>
                 </Link>
-              </SpotlightCard>
+              </TiltCard>
             </Reveal>
           ))}
+        </div>
+      </section>
+
+      {/* ============ Live numbers over a photo ============ */}
+      <section className="relative overflow-hidden py-20 lg:py-28">
+        <ParallaxPhoto src={PHOTOS.printPrinting.src} className="!absolute inset-0" strength={80} />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-brand-navy/95 via-brand-navy/80 to-brand-blue/70" />
+        <div className="container-x relative">
+          <Reveal className="max-w-2xl text-white">
+            <span className="eyebrow-dark"><Sparkles className="h-3.5 w-3.5" /> Live from our counter</span>
+            <h2 className="h-display mt-4 text-3xl sm:text-5xl">A lot fits under one roof</h2>
+            <p className="mt-4 text-lg text-white/75">These numbers come straight from the shop&rsquo;s own system — the same list our technicians and cashiers use.</p>
+          </Reveal>
+          <Reveal delay={0.1} className="mt-10">
+            <LiveStats />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ============ The repair bench ============ */}
+      <section className="container-x py-20 lg:py-28">
+        <div className="grid gap-12 lg:grid-cols-[0.85fr,1.15fr] lg:items-center">
+          <Reveal>
+            <span className="eyebrow"><Wrench className="h-3.5 w-3.5" /> At the repair bench</span>
+            <h2 className="h-display mt-4 text-3xl text-brand-navy sm:text-5xl">Careful hands, the right tools</h2>
+            <p className="mt-4 text-lg text-slate-600">
+              Repairs are done right here at our bench, with precision tools and the part quality you pick.
+            </p>
+            <ul className="mt-8 space-y-3">
+              {BENCH.map((b) => (
+                <li key={b} className="flex gap-3 text-slate-700">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-orange/15 text-brand-orange"><Check className="h-4 w-4" /></span>
+                  {b}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/book/" className="btn-primary"><CalendarCheck className="h-4 w-4" /> Book a repair</Link>
+              <Link href="/repairs/" className="btn-outline">All repairs</Link>
+            </div>
+          </Reveal>
+          <Gallery
+            className="grid auto-rows-[9rem] grid-cols-2 gap-3 sm:auto-rows-[11rem] sm:grid-cols-3 sm:gap-4"
+            photos={REPAIR_PHOTOS.map((p, i) => ({
+              src: p.src,
+              alt: p.alt,
+              caption: REPAIR_CAPTIONS[i],
+              span: ["col-span-2 row-span-2", "", "", "sm:col-span-2", ""][i],
+            }))}
+          />
         </div>
       </section>
 
@@ -207,6 +266,46 @@ export default function HomePage() {
           <Reveal delay={0.1}>
             <RepairFinder compact />
           </Reveal>
+        </div>
+      </section>
+
+      {/* ============ Coffee band ============ */}
+      <section className="relative overflow-hidden bg-[#1c0f06] text-white">
+        <ParallaxPhoto src={PHOTOS.cafeInterior.src} className="!absolute inset-0" strength={90} imgClassName="opacity-60" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#1c0f06] via-[#1c0f06]/80 to-transparent" />
+        <div className="container-x relative grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-28">
+          <Reveal>
+            <span className="eyebrow-dark"><Coffee className="h-3.5 w-3.5" /> The coffee bar</span>
+            <h2 className="h-display mt-4 text-4xl sm:text-6xl">Wait with a<br /><span className="text-shine">fresh latte.</span></h2>
+            <p className="mt-5 max-w-lg text-lg text-white/75">
+              Espresso, cappuccino, lattes and cold drinks — made while we fix your phone or finish your print job.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-2">
+              {[
+                { icon: Coffee, t: "Espresso & lattes" },
+                { icon: CupSoda, t: "Iced & cold drinks" },
+                { icon: Timer, t: "Made to order" },
+              ].map(({ icon: I, t }) => (
+                <span key={t} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur">
+                  <I className="h-4 w-4 text-brand-yellow" /> {t}
+                </span>
+              ))}
+            </div>
+            <Link href="/cafe/" className="btn-primary mt-8">See the coffee menu <ArrowRight className="h-4 w-4" /></Link>
+          </Reveal>
+          <div className="relative hidden h-[28rem] lg:block">
+            {[
+              { p: PHOTOS.cafeLatte, c: "left-0 top-6 h-64 w-56 -rotate-6", d: 0 },
+              { p: PHOTOS.cafeIced, c: "right-6 top-0 h-72 w-60 rotate-3", d: 0.1 },
+              { p: PHOTOS.cafeCappuccino, c: "bottom-0 left-28 h-56 w-64 rotate-2", d: 0.2 },
+            ].map(({ p, c, d }) => (
+              <Reveal key={p.src} delay={d} className={`absolute ${c}`}>
+                <TiltCard className="h-full w-full rounded-3xl" max={10}>
+                  <img src={p.sm} alt={p.alt} loading="lazy" className="h-full w-full rounded-3xl border-4 border-white/90 object-cover shadow-2xl shadow-black/50" />
+                </TiltCard>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -245,6 +344,25 @@ export default function HomePage() {
             </Reveal>
           ))}
         </div>
+      </section>
+
+      {/* ============ A look around ============ */}
+      <section className="overflow-hidden pb-20 lg:pb-28">
+        <Reveal className="container-x mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <span className="eyebrow">A look around</span>
+            <h2 className="h-display mt-4 text-3xl text-brand-navy sm:text-4xl">Repairs, prints, supplies &amp; coffee</h2>
+          </div>
+          <Link href="/contact/" className="btn-outline shrink-0"><MapPin className="h-4 w-4" /> Get directions</Link>
+        </Reveal>
+        <PhotoRibbon
+          photos={[PHOTOS.repairIphone, PHOTOS.printPrinter, PHOTOS.cafeLatte, PHOTOS.accBright, PHOTOS.repairBoard, PHOTOS.officeClips, PHOTOS.cafeColdbrew, PHOTOS.printCards].map((p) => ({ src: p.sm, alt: p.alt }))}
+        />
+        <PhotoRibbon
+          reverse
+          className="mt-4"
+          photos={[PHOTOS.cafeEspresso, PHOTOS.repairTools, PHOTOS.printPaper, PHOTOS.accCases, PHOTOS.cafeMachine, PHOTOS.officeNotes, PHOTOS.repairSolder, PHOTOS.printCopier].map((p) => ({ src: p.sm, alt: p.alt }))}
+        />
       </section>
 
       {/* ============ Visit ============ */}

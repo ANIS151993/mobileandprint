@@ -71,7 +71,7 @@ export function SiteFooter() {
 
       <div className="relative border-t border-white/10">
         <div className="container-x flex flex-col items-center justify-between gap-3 py-6 text-xs text-white/55 sm:flex-row">
-          <p>© {year} Mobile &amp; Print · {SITE.operator} All rights reserved.</p>
+          <p>© {year} Mobile &amp; Print · {SITE.operator} All rights reserved. · <Link href="/credits/" className="hover:text-white">Photo credits</Link></p>
           <p>
             Website © {year}{" "}
             <a href={SITE.developer.url} target="_blank" rel="noopener" className="font-semibold text-white/80 underline-offset-4 hover:text-brand-yellow hover:underline">

@@ -4,6 +4,8 @@ import { BatteryCharging, Camera, CalendarCheck, Plug, Smartphone, Speaker, Wren
 import { PageHero } from "@/components/PageHero";
 import { RepairFinder } from "@/components/RepairFinder";
 import { Reveal, SpotlightCard } from "@/components/Motion";
+import { DepthStack, Gallery } from "@/components/Photo";
+import { PHOTOS, REPAIR_CAPTIONS, REPAIR_PHOTOS } from "@/lib/photos";
 
 export const metadata: Metadata = {
   title: "Cell Phone Repair in Bakersfield",
@@ -24,7 +26,17 @@ const COMMON = [
 export default function RepairsPage() {
   return (
     <>
-      <PageHero eyebrow={<><Wrench className="h-3.5 w-3.5" /> Cell phone repair</>} title="Fix your phone, downtown" image="/images/phone-repair-2.webp">
+      <PageHero eyebrow={<><Wrench className="h-3.5 w-3.5" /> Cell phone repair</>} title="Fix your phone, downtown"
+        aside={
+          <DepthStack
+            className="mx-auto hidden h-[22rem] w-full max-w-lg lg:block"
+            photos={[
+              { src: PHOTOS.repairIphone.src, alt: PHOTOS.repairIphone.alt, className: "right-0 top-0 h-[60%] w-[70%]", depth: 20, rotate: 4 },
+              { src: PHOTOS.repairBench.src, alt: PHOTOS.repairBench.alt, className: "bottom-0 left-0 h-[62%] w-[74%] z-10", depth: 44, rotate: -3 },
+            ]}
+          />
+        }
+      >
         Screens, batteries, charging ports, cameras, speakers and more — for Apple, Samsung, Google, Motorola and other brands. Find your phone below and book in a minute.
       </PageHero>
 
@@ -51,6 +63,14 @@ export default function RepairsPage() {
               </Reveal>
             ))}
           </div>
+          <Reveal className="mt-16 max-w-2xl">
+            <span className="eyebrow">At the bench</span>
+            <h2 className="h-display mt-4 text-3xl text-brand-navy sm:text-4xl">Precision work, up close</h2>
+          </Reveal>
+          <Gallery
+            className="mt-8 grid auto-rows-[10rem] grid-cols-2 gap-3 sm:auto-rows-[13rem] sm:grid-cols-4 sm:gap-4"
+            photos={REPAIR_PHOTOS.map((p, i) => ({ src: p.src, alt: p.alt, caption: REPAIR_CAPTIONS[i], span: ["col-span-2 row-span-2", "", "", "", ""][i] }))}
+          />
           <Reveal className="mt-12 text-center">
             <Link href="/book/" className="btn-primary !px-8 !py-4 text-base"><CalendarCheck className="h-5 w-5" /> Book a repair</Link>
           </Reveal>

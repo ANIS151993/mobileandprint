@@ -18,6 +18,7 @@ Mobile & Print is operated by **T A Infrastructure Inc.**
 | `/office/` | Office supplies and phone accessories |
 | `/cafe/` | Coffee and drinks menu, live prices |
 | `/about/`, `/contact/` | About the shop; hours, directions and map |
+| `/credits/` | Photo credits and licences |
 
 Live data comes from the company database (the same one the shop's admin system uses), read in the browser through its public API:
 
@@ -27,6 +28,10 @@ Live data comes from the company database (the same one the shop's admin system 
 - **Bookings**: `submit_appointment(..., p_company_code => 'ta')`. They land in the admin's Appointments for the Mobile & Print store.
 
 The public API key in `.env.production` is the database's *anon* key. It is designed to be shipped to browsers; row-level security decides what it can read.
+
+## Photos
+
+All photos live in `public/images/photos/` (WebP, a full size and a `-sm` size) and are listed with their source and licence in `lib/photos.ts`. The repair photos were supplied by the shop; the rest are CC0 / public-domain (Wikimedia Commons) or free-licence (Unsplash, Pexels) photos.
 
 ## Develop
 
