@@ -8,6 +8,8 @@ import { OpenBadge } from "@/components/OpenBadge";
 import { RepairFinder } from "@/components/RepairFinder";
 import { PriceBoard } from "@/components/PriceBoard";
 import { HeroCollage } from "@/components/HeroCollage";
+import { HeroBackdrop } from "@/components/HeroBackdrop";
+import { HeroSearch } from "@/components/HeroSearch";
 import { LiveStats } from "@/components/LiveStats";
 import { Gallery, ParallaxPhoto, PhotoRibbon, TiltCard } from "@/components/Photo";
 import { PHOTOS, REPAIR_CAPTIONS, REPAIR_PHOTOS } from "@/lib/photos";
@@ -93,21 +95,9 @@ export default function HomePage() {
     <>
       {/* ============ Hero ============ */}
       <section className="relative overflow-hidden bg-brand-navy text-white">
-        <div aria-hidden className="grid-bg absolute inset-0" />
-        <div aria-hidden className="absolute -left-32 top-10 h-[28rem] w-[28rem] rounded-full bg-brand-blue/50 blur-[120px]" />
-        <div aria-hidden className="absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-brand-orange/25 blur-[120px]" />
-        {/* The logo's swoosh, as a slow orbit behind the hero. */}
-        <svg aria-hidden viewBox="0 0 800 800" className="absolute -right-48 -top-24 hidden h-[56rem] w-[56rem] animate-spinslow opacity-40 lg:block">
-          <defs>
-            <linearGradient id="sw" x1="0" x2="1">
-              <stop offset="0" stopColor="#E5252A" stopOpacity="0" />
-              <stop offset=".5" stopColor="#E5252A" />
-              <stop offset="1" stopColor="#F26B1D" stopOpacity=".1" />
-            </linearGradient>
-          </defs>
-          <ellipse cx="400" cy="400" rx="380" ry="190" transform="rotate(-24 400 400)" fill="none" stroke="url(#sw)" strokeWidth="6" />
-          <ellipse cx="400" cy="400" rx="350" ry="170" transform="rotate(-24 400 400)" fill="none" stroke="url(#sw)" strokeWidth="2" />
-        </svg>
+        <HeroBackdrop />
+        <div aria-hidden className="grid-bg absolute inset-0 opacity-50" />
+        <div aria-hidden className="absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-brand-orange/20 blur-[120px]" />
 
         <div className="container-x relative grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr,1fr] lg:py-28">
           <div>
@@ -115,7 +105,7 @@ export default function HomePage() {
               <span className="eyebrow-dark"><MapPin className="h-3.5 w-3.5" /> Downtown Bakersfield · All under one roof</span>
             </Reveal>
             <Reveal delay={0.05}>
-              <h1 className="h-display mt-6 text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-7xl">
+              <h1 className="h-display mt-6 text-[2.6rem] leading-[1.02] tracking-tight sm:text-6xl lg:text-[4.5rem]">
                 Repair it.<br />
                 Print it.<br />
                 <span className="text-shine">Grab a coffee.</span>
@@ -126,22 +116,21 @@ export default function HomePage() {
                 Cell phone repair, accessories, printing, copying, scanning, office supplies and fresh coffee — fast, friendly service in one downtown stop.
               </p>
             </Reveal>
-            <Reveal delay={0.15}>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/book/" className="btn-primary !px-7 !py-4 text-base">
-                  <CalendarCheck className="h-5 w-5" /> Book a repair
-                </Link>
-                <Link href="/print/" className="btn-ghost !px-7 !py-4 text-base">
-                  <Printer className="h-5 w-5" /> Print & copy prices
-                </Link>
-              </div>
+            <Reveal delay={0.15} className="relative z-20 mt-8">
+              <HeroSearch />
             </Reveal>
             <Reveal delay={0.2}>
-              <div className="mt-8 flex flex-wrap items-center gap-4 text-sm text-white/70">
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/10 pt-6 text-sm text-white/70">
                 <OpenBadge dark />
                 <a href={SITE.phoneHref} className="inline-flex items-center gap-2 font-semibold text-white hover:text-brand-yellow">
                   <Phone className="h-4 w-4" /> {SITE.phone}
                 </a>
+                <Link href="/book/" className="inline-flex items-center gap-2 font-semibold text-white hover:text-brand-yellow">
+                  <CalendarCheck className="h-4 w-4" /> Book a time
+                </Link>
+                <Link href="/print/" className="inline-flex items-center gap-2 font-semibold text-white hover:text-brand-yellow">
+                  <Printer className="h-4 w-4" /> Print prices
+                </Link>
               </div>
             </Reveal>
           </div>

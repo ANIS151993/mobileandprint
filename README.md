@@ -43,18 +43,18 @@ npm run build      # static site in ./out
 
 Stack: Next.js 14 (static export), React 18, Tailwind CSS, Framer Motion, Lucide icons, self-hosted Inter and Archivo fonts.
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Pages, from GitHub Actions)
 
-Connect this repository in **Cloudflare → Workers & Pages → Create → Pages → Connect to Git**, then:
+`mobileandprint.com` is served by the Cloudflare **Pages** project `mobileandprint`. Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site and uploads `./out` with `wrangler pages deploy`. A run can also be started by hand from the repository's **Actions** tab.
 
-| Setting | Value |
+The workflow needs two repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
 |---|---|
-| Framework preset | Next.js (Static HTML Export) |
-| Build command | `npm run build` |
-| Build output directory | `out` |
-| Environment variable | `NODE_VERSION` = `20` |
+| `CLOUDFLARE_API_TOKEN` | A Cloudflare API token with **Account › Cloudflare Pages › Edit**, and no client IP filter (GitHub's runners change address every run) |
+| `CLOUDFLARE_ACCOUNT_ID` | The account ID from the Cloudflare dashboard |
 
-Add `mobileandprint.com` and `www.mobileandprint.com` under the project's **Custom domains**. Every push to `main` publishes the site. `public/_headers` sets security and cache headers, and `public/_redirects` sets short-link redirects.
+`public/_headers` sets security and cache headers, and `public/_redirects` sets short-link redirects.
 
 ## Copyright
 

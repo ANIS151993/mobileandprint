@@ -1,12 +1,8 @@
-// Cloudflare Workers static-assets deploy for the Mobile & Print website.
-// `npm run build` writes the static site to ./out; `npx wrangler deploy`
-// uploads it as-is (no server code runs: there is no Worker script).
+// mobileandprint.com is served by the Cloudflare *Pages* project
+// "mobileandprint". `npm run build` writes the static site to ./out and the
+// GitHub Actions workflow uploads it with `wrangler pages deploy`.
 {
   "name": "mobileandprint",
-  "compatibility_date": "2026-11-01",
-  "assets": {
-    "directory": "./out",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+  "pages_build_output_dir": "./out",
+  "compatibility_date": "2026-11-01"
 }
