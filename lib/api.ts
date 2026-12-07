@@ -128,5 +128,35 @@ export function submitBooking(b: BookingInput): Promise<string> {
   });
 }
 
+/* ---------- Live chat ---------- */
+
+export interface ChatMsg {
+  id: string;
+  sender: "visitor" | "staff" | "system";
+  body: string;
+  at: string;
+  staff: string | null;
+}
+
+export interface ChatSession {
+  thread_id: string;
+  token: string;
+  store_name: string;
+}
+
+export function startChat(storeId: string, name: string, contact: string, message: string): Promise<ChatSession> {
+  return rpc<ChatSession>("chat_start", {
+    p_company_code: COMPANY_CODE, p_store_id: storeId, p_name: name, p_contact: contact, p_message: message,
+  });
+}
+
+export function sendChat(s: ChatSession, body: string): Promise<void> {
+  return rpc<void>("chat_send", { p_thread: s.thread_id, p_token: s.token, p_body: body });
+}
+
+export function fetchChat(s: ChatSession, after: string | null): Promise<{ status: "open" | "closed"; store_name: string; messages: ChatMsg[] }> {
+  return rpc("chat_fetch", { p_thread: s.thread_id, p_token: s.token, p_after: after });
+}
+
 export const money = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
