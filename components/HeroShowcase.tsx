@@ -53,10 +53,10 @@ const SLIDES: Slide[] = [
     icon: Printer,
     word: "printing & copies",
     body: "Black & white or colour, letter to 11×17. Scan to email or USB, fax, lamination and binding — walk in, no appointment needed.",
-    photo: PHOTOS.printCopier.src,
-    photoAlt: PHOTOS.printCopier.alt,
-    inset: PHOTOS.printPaper.sm,
-    insetAlt: PHOTOS.printPaper.alt,
+    photo: PHOTOS.printWide.src,
+    photoAlt: PHOTOS.printWide.alt,
+    inset: PHOTOS.printSwatch.sm,
+    insetAlt: PHOTOS.printSwatch.alt,
     cta: { href: "/print/", label: "See print prices" },
     alt: { href: "/contact/", label: "Get directions" },
     accent: "from-brand-sky to-brand-blue",
@@ -131,7 +131,8 @@ export function HeroShowcase() {
       case "repair":
         return { big: models ? `${models.toLocaleString("en-US")}+` : "600+", small: "phone models we repair" };
       case "print": {
-        const p = from("printing");
+        // The everyday job: a black & white letter page.
+        const p = menu.find((m) => m.department === "printing" && /black.*white.*letter/i.test(m.name))?.price ?? from("printing");
         return { big: p != null ? money(p) : "From cents", small: "per page, black & white" };
       }
       case "office":
