@@ -39,8 +39,6 @@ export const PHOTOS = {
   printCopier: photo("print-copier", "Customer making copies on a multifunction copier", "Mikhail Nilov", "Pexels", "Pexels Licence", "https://www.pexels.com/photo/9301887/"),
   printPrinting: photo("print-printing", "Pages being printed on an office printer", "George Milton", "Pexels", "Pexels Licence", "https://www.pexels.com/photo/7014408/"),
   printPrinter: photo("print-printer", "Colour laser printer", "Mahrous Houses", "Unsplash", "Unsplash Licence", "https://unsplash.com/photos/5AoOejjRUrA"),
-  printWide: photo("print-wide", "Large-format printer printing a colourful banner", "Geri Sakti", "Unsplash", "Unsplash Licence", "https://unsplash.com/photos/CYrYxz-uvE4"),
-  printSwatch: photo("print-swatch", "Fan of colour swatches", "Mika Baumeister", "Unsplash", "Unsplash Licence", "https://unsplash.com/photos/PtabTe6iJ_8"),
   printCards: photo("print-cards", "Blank business cards on a wooden table", "grey wight", "Unsplash", "Unsplash Licence", "https://unsplash.com/photos/YREw6bUXAT8"),
   printPaper: photo("print-paper", "Shelves of coloured paper", "Kosart Studio", "Pexels", "Pexels Licence", "https://www.pexels.com/photo/34649157/"),
 
