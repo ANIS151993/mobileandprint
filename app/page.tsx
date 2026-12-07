@@ -1,31 +1,15 @@
 import Link from "next/link";
 import {
-  ArrowRight, BatteryCharging, CalendarCheck, Check, Coffee, Copy, CupSoda, Headphones, MapPin, Paperclip, Phone, Printer,
-  ScanLine, ShieldCheck, Smartphone, Sparkles, Store, Timer, Wrench,
+  ArrowRight, CalendarCheck, Check, Coffee, CupSoda, MapPin, Paperclip, Phone, Printer, ShieldCheck, Smartphone, Sparkles, Store, Timer, Wrench,
 } from "lucide-react";
-import { Marquee, Reveal, SpotlightCard } from "@/components/Motion";
-import { OpenBadge } from "@/components/OpenBadge";
+import { Reveal, SpotlightCard } from "@/components/Motion";
 import { RepairFinder } from "@/components/RepairFinder";
 import { PriceBoard } from "@/components/PriceBoard";
-import { HeroCollage } from "@/components/HeroCollage";
-import { HeroBackdrop } from "@/components/HeroBackdrop";
-import { HeroSearch } from "@/components/HeroSearch";
+import { HeroShowcase } from "@/components/HeroShowcase";
 import { LiveStats } from "@/components/LiveStats";
 import { Gallery, ParallaxPhoto, PhotoRibbon, TiltCard } from "@/components/Photo";
 import { PHOTOS, REPAIR_CAPTIONS, REPAIR_PHOTOS } from "@/lib/photos";
 import { VisitCard } from "@/components/VisitCard";
-import { SITE } from "@/lib/site";
-
-const STRIP = [
-  { icon: Smartphone, text: "Screen repair" },
-  { icon: BatteryCharging, text: "Battery replacement" },
-  { icon: Printer, text: "Colour & B/W printing" },
-  { icon: Copy, text: "Copies while you wait" },
-  { icon: ScanLine, text: "Scan & fax" },
-  { icon: Paperclip, text: "Office supplies" },
-  { icon: Headphones, text: "Chargers, cases & cables" },
-  { icon: Coffee, text: "Fresh coffee" },
-];
 
 const SERVICES = [
   {
@@ -93,60 +77,7 @@ const WHY = [
 export default function HomePage() {
   return (
     <>
-      {/* ============ Hero ============ */}
-      <section className="relative overflow-hidden bg-brand-navy text-white">
-        <HeroBackdrop />
-        <div aria-hidden className="grid-bg absolute inset-0 opacity-50" />
-        <div aria-hidden className="absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-brand-orange/20 blur-[120px]" />
-
-        <div className="container-x relative grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr,1fr] lg:py-28">
-          <div>
-            <Reveal>
-              <span className="eyebrow-dark"><MapPin className="h-3.5 w-3.5" /> Downtown Bakersfield · All under one roof</span>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <h1 className="h-display mt-6 text-[2.6rem] leading-[1.02] tracking-tight sm:text-6xl lg:text-[4.5rem]">
-                Repair it.<br />
-                Print it.<br />
-                <span className="text-shine">Grab a coffee.</span>
-              </h1>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
-                Cell phone repair, accessories, printing, copying, scanning, office supplies and fresh coffee — fast, friendly service in one downtown stop.
-              </p>
-            </Reveal>
-            <Reveal delay={0.15} className="relative z-20 mt-8">
-              <HeroSearch />
-            </Reveal>
-            <Reveal delay={0.2}>
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/10 pt-6 text-sm text-white/70">
-                <OpenBadge dark />
-                <a href={SITE.phoneHref} className="inline-flex items-center gap-2 font-semibold text-white hover:text-brand-yellow">
-                  <Phone className="h-4 w-4" /> {SITE.phone}
-                </a>
-                <Link href="/book/" className="inline-flex items-center gap-2 font-semibold text-white hover:text-brand-yellow">
-                  <CalendarCheck className="h-4 w-4" /> Book a time
-                </Link>
-                <Link href="/print/" className="inline-flex items-center gap-2 font-semibold text-white hover:text-brand-yellow">
-                  <Printer className="h-4 w-4" /> Print prices
-                </Link>
-              </div>
-            </Reveal>
-          </div>
-          <HeroCollage />
-        </div>
-
-        <div className="relative border-t border-white/10 bg-white/[0.03] py-5">
-          <Marquee>
-            {STRIP.map(({ icon: Icon, text }) => (
-              <span key={text} className="inline-flex items-center gap-2.5 whitespace-nowrap text-sm font-semibold text-white/80">
-                <Icon className="h-4 w-4 text-brand-yellow" /> {text}
-              </span>
-            ))}
-          </Marquee>
-        </div>
-      </section>
+      <HeroShowcase />
 
       {/* ============ Services bento ============ */}
       <section className="container-x py-20 lg:py-28">
