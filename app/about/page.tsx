@@ -6,6 +6,7 @@ import { Reveal } from "@/components/Motion";
 import { SITE } from "@/lib/site";
 import { TiltCard } from "@/components/Photo";
 import { PHOTOS } from "@/lib/photos";
+import { ShopPhotos } from "@/components/SiteNotices";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -54,6 +55,8 @@ export default function AboutPage() {
           ))}
         </Reveal>
       </section>
+
+      <ShopPhotos title="Our store and team" />
 
       <section className="bg-slate-50 py-16">
         <Reveal className="container-x flex flex-col items-center gap-5 text-center">

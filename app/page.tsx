@@ -10,6 +10,7 @@ import { LiveStats } from "@/components/LiveStats";
 import { Gallery, ParallaxPhoto, PhotoRibbon, TiltCard } from "@/components/Photo";
 import { PHOTOS, REPAIR_CAPTIONS, REPAIR_PHOTOS } from "@/lib/photos";
 import { VisitCard } from "@/components/VisitCard";
+import { ShopPhotos, SpecialNotice } from "@/components/SiteNotices";
 
 const SERVICES = [
   {
@@ -78,6 +79,7 @@ export default function HomePage() {
   return (
     <>
       <HeroShowcase />
+      <div className="container-x empty:hidden [&:has(>*)]:pt-8"><SpecialNotice /></div>
 
       {/* ============ Services bento ============ */}
       <section className="container-x py-20 lg:py-28">
@@ -284,6 +286,8 @@ export default function HomePage() {
           photos={[PHOTOS.cafeEspresso, PHOTOS.repairTools, PHOTOS.printPaper, PHOTOS.accCases, PHOTOS.cafeMachine, PHOTOS.officeNotes, PHOTOS.repairSolder, PHOTOS.printCopier].map((p) => ({ src: p.sm, alt: p.alt }))}
         />
       </section>
+
+      <ShopPhotos className="pb-20 lg:pb-28" />
 
       {/* ============ Visit ============ */}
       <section className="bg-slate-50 py-20 lg:py-28">

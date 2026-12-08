@@ -185,6 +185,58 @@ export async function loadUsedPhones(): Promise<UsedPhone[]> {
 export const usedPhotoUrl = (path: string) =>
   `${API.replace(/\/$/, "")}/storage/v1/object/public/used-phone-photos/${path.split("/").map(encodeURIComponent).join("/")}`;
 
+/* ---------- What the shop sets in the admin (announcement, notice, photos) ---------- */
+
+export interface SiteSettings {
+  announce_on: boolean;
+  announce_text: string | null;
+  announce_link_label: string | null;
+  announce_link_href: string | null;
+  notice_on: boolean;
+  notice_title: string | null;
+  notice_text: string | null;
+}
+
+let siteCache: Promise<SiteSettings | null> | null = null;
+export function loadSiteSettings(): Promise<SiteSettings | null> {
+  siteCache ??= get<SiteSettings[]>(`public_company_site?company_code=eq.${COMPANY_CODE}&select=*`)
+    .then((r) => r[0] ?? null)
+    .catch(() => {
+      siteCache = null;
+      return null;
+    });
+  return siteCache;
+}
+
+export interface SitePhoto {
+  id: string;
+  path: string;
+  caption: string | null;
+}
+
+export function loadSitePhotos(): Promise<SitePhoto[]> {
+  return get<SitePhoto[]>(`public_company_site_photos?company_code=eq.${COMPANY_CODE}&select=id,path,caption&order=sort_order.asc`);
+}
+
+export const sitePhotoUrl = (path: string) =>
+  `${API.replace(/\/$/, "")}/storage/v1/object/public/site-photos/${path.split("/").map(encodeURIComponent).join("/")}`;
+
+/* ---------- Repair parts on the shelf ---------- */
+
+export interface StockedPart {
+  sku: string;
+  name: string;
+  grade: string;
+  brand: string | null;
+  images: string[] | null;
+  category_name: string | null;
+  device_compatibility: string[] | null;
+}
+
+export function loadParts(): Promise<StockedPart[]> {
+  return rpc<StockedPart[]>("parts_in_stock", { p_company_code: COMPANY_CODE });
+}
+
 /* ---------- Online shop ---------- */
 
 export interface Product {
