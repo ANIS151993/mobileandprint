@@ -49,6 +49,18 @@ export function LiveChat() {
   openRef.current = open;
 
   useEffect(() => setSession(loadSession()), []);
+  // Other parts of the site (e.g. "Ask about this phone") open the store chat
+  // with a question already written.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const msg = (e as CustomEvent<{ message?: string }>).detail?.message;
+      setMode("store");
+      setOpen(true);
+      if (msg) setText(msg);
+    };
+    window.addEventListener("mp-open-chat", onOpen);
+    return () => window.removeEventListener("mp-open-chat", onOpen);
+  }, []);
   useEffect(() => {
     if (!form.storeId && stores.length) setForm((f) => ({ ...f, storeId: stores[0].id }));
   }, [stores, form.storeId]);

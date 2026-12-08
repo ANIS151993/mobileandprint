@@ -158,6 +158,33 @@ export function fetchChat(s: ChatSession, after: string | null): Promise<{ statu
   return rpc("chat_fetch", { p_thread: s.thread_id, p_token: s.token, p_after: after });
 }
 
+/* ---------- Pre-owned phones (bought in at the counter) ---------- */
+
+export interface UsedPhone {
+  id: string;
+  brand: string;
+  model: string;
+  storage_size: string | null;
+  colour: string | null;
+  grade: string | null;
+  description: string | null;
+  list_price: number;
+  store_name: string | null;
+  store_phone: string | null;
+  photos: { slot: string; path: string }[] | null;
+}
+
+export async function loadUsedPhones(): Promise<UsedPhone[]> {
+  const rows = await get<UsedPhone[]>(
+    `public_used_phones?company_code=eq.${COMPANY_CODE}&select=id,brand,model,storage_size,colour,grade,description,list_price,store_name,store_phone,photos&order=list_price.asc&limit=100`,
+  );
+  return rows.map((r) => ({ ...r, list_price: Number(r.list_price) }));
+}
+
+/** Device photos sit in a public bucket, served straight from the path. */
+export const usedPhotoUrl = (path: string) =>
+  `${API.replace(/\/$/, "")}/storage/v1/object/public/used-phone-photos/${path.split("/").map(encodeURIComponent).join("/")}`;
+
 /* ---------- Online shop ---------- */
 
 export interface Product {

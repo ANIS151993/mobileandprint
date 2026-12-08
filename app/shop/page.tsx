@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ShoppingBag } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { ShopClient } from "@/components/shop/ShopClient";
+import { UsedPhones } from "@/components/shop/UsedPhones";
 import { PHOTOS } from "@/lib/photos";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function ShopPage() {
       </PageHero>
       <section className="container-x py-10 sm:py-14">
         <ShopClient />
+        <UsedPhones />
       </section>
     </>
   );
