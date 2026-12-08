@@ -60,7 +60,7 @@ export function Assistant({ onHandoff }: { onHandoff: () => void }) {
 
   return (
     <>
-      <div className="min-h-[14rem] flex-1 space-y-2.5 overflow-y-auto bg-slate-50 p-4">
+      <div className="min-h-[6rem] flex-1 space-y-2.5 overflow-y-auto bg-slate-50 p-4">
         {msgs.length === 0 && (
           <div className="text-sm text-slate-600">
             <p className="flex items-center gap-2 font-semibold text-brand-navy"><Sparkles className="h-4 w-4 text-brand-orange" /> Instant answers, any time</p>
@@ -90,7 +90,7 @@ export function Assistant({ onHandoff }: { onHandoff: () => void }) {
         )}
         <div ref={end} />
       </div>
-      <div className="border-t border-slate-200 p-3">
+      <div className="shrink-0 border-t border-slate-200 p-3">
         {error && <p className="mb-2 text-xs text-brand-red">{error}</p>}
         <div className="flex items-end gap-2">
           <textarea

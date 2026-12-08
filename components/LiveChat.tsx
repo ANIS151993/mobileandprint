@@ -156,7 +156,7 @@ export function LiveChat() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close chat" : "Chat with us"}
-        className="fixed bottom-5 right-5 z-[60] grid h-14 w-14 place-items-center rounded-full bg-brand-orange text-white shadow-xl shadow-brand-orange/40 outline-none focus-visible:ring-4 focus-visible:ring-brand-orange/40"
+        className="chat-fab fixed bottom-5 right-5 z-[60] grid h-14 w-14 place-items-center rounded-full bg-brand-orange text-white shadow-xl shadow-brand-orange/40 outline-none focus-visible:ring-4 focus-visible:ring-brand-orange/40"
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.95 }}
       >
@@ -176,9 +176,9 @@ export function LiveChat() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            className="fixed inset-x-3 bottom-24 z-[60] flex max-h-[min(36rem,calc(100dvh-8rem))] flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:right-5 sm:w-[23rem]"
+            className="chat-panel fixed inset-x-3 bottom-24 z-[60] flex flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:right-5 sm:w-[23rem]"
           >
-            <header className="relative overflow-hidden bg-brand-navy px-5 pb-3 pt-4 text-white">
+            <header className="relative shrink-0 overflow-hidden bg-brand-navy px-5 pb-3 pt-4 text-white">
               <div aria-hidden className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-blue/60 blur-2xl" />
               <p className="h-display relative text-lg">{mode === "ai" ? "How can we help?" : storeName}</p>
               <p className="relative mt-1 flex items-center gap-1.5 text-xs text-white/70">
@@ -204,7 +204,7 @@ export function LiveChat() {
             {mode === "ai" ? (
               <Assistant onHandoff={() => setMode("store")} />
             ) : !session ? (
-              <form onSubmit={begin} className="space-y-3 overflow-y-auto p-5">
+              <form onSubmit={begin} className="min-h-0 space-y-3 overflow-y-auto p-5">
                 <p className="text-sm text-slate-600">Ask about a repair, a print job or anything in stock. A real person at the store answers.</p>
                 {stores.length > 1 && (
                   <label className="block">
@@ -238,7 +238,7 @@ export function LiveChat() {
               </form>
             ) : (
               <>
-                <div className="min-h-[14rem] flex-1 space-y-2.5 overflow-y-auto bg-slate-50 p-4">
+                <div className="min-h-[6rem] flex-1 space-y-2.5 overflow-y-auto bg-slate-50 p-4">
                   {messages.map((m) =>
                     m.sender === "system" ? (
                       <p key={m.id} className="text-center text-xs text-slate-400">{m.body}</p>
@@ -256,7 +256,7 @@ export function LiveChat() {
                   )}
                   <div ref={end} />
                 </div>
-                <div className="border-t border-slate-200 p-3">
+                <div className="shrink-0 border-t border-slate-200 p-3">
                   {error && <p className="mb-2 text-xs text-brand-red">{error}</p>}
                   <div className="flex items-end gap-2">
                     <textarea

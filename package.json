@@ -2,7 +2,7 @@
   "name": "mobileandprint",
   "version": "1.0.0",
   "private": true,
-  "description": "Mobile & Print — phone repair, printing, office supplies and coffee in downtown Bakersfield. Operated by T A Infrastructure Inc.",
+  "description": "Mobile & Print \u2014 phone repair, printing, office supplies and coffee in downtown Bakersfield. Operated by T A Infrastructure Inc.",
   "author": "Md Anisur Rahman Chowdhury (https://marcbd.com)",
   "license": "UNLICENSED",
   "scripts": {
@@ -31,5 +31,12 @@
     "postcss": "8.5.34",
     "tailwindcss": "3.4.14",
     "typescript": "5.6.3"
-  }
+  },
+  "browserslist": [
+    "> 0.2%",
+    "last 3 versions",
+    "Safari >= 14",
+    "iOS >= 14",
+    "not dead"
+  ]
 }

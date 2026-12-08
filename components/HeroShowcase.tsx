@@ -272,10 +272,10 @@ export function HeroShowcase() {
 
               {/* Caption, arrows and dots */}
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-3 sm:p-5">
-                <span className="inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider sm:text-xs">
-                  <s.icon className="h-3.5 w-3.5 text-brand-yellow" /> {s.tab}
+                <span className="inline-flex min-w-0 items-center gap-2 whitespace-nowrap rounded-full bg-black/45 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider sm:text-xs">
+                  <s.icon className="h-3.5 w-3.5 shrink-0 text-brand-yellow" /> <span className="truncate">{s.tab}</span>
                 </span>
-                <span className="flex items-center gap-1.5">
+                <span className="flex shrink-0 items-center gap-1.5">
                   <button type="button" onClick={() => go(i - 1)} aria-label="Previous service" className="grid h-9 w-9 place-items-center rounded-full bg-black/40 text-white hover:bg-black/60">
                     <ChevronLeft className="h-4 w-4" />
                   </button>

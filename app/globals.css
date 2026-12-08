@@ -17,6 +17,24 @@ body {
   @apply bg-white font-sans text-slate-800 antialiased;
 }
 
+/* Fixed chat panel: fits short phone screens and landscape; dvh where supported. */
+.chat-panel {
+  max-height: min(36rem, calc(100vh - 8rem));
+  max-height: min(36rem, calc(100dvh - 8rem));
+}
+/* While the phone menu is open, the chat button would sit on top of it. */
+body[data-menu-open] .chat-fab,
+body[data-menu-open] .chat-panel {
+  display: none;
+}
+/* Long words and links never push a page sideways. */
+h1, h2, h3, p, li, dd, td {
+  overflow-wrap: break-word;
+}
+img, video {
+  max-width: 100%;
+}
+
 ::selection {
   background: #fdb913;
   color: #0a1633;

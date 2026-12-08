@@ -4,6 +4,10 @@ import type { Config } from "tailwindcss";
 export default {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
+    // Breakpoints in em, not px: they follow the visitor's own text size, so a
+    // larger browser font or zoom switches to the roomier layout instead of
+    // squeezing text. At the default 16px these equal 640/768/1024/1280/1536.
+    screens: { sm: "40em", md: "48em", lg: "64em", xl: "80em", "2xl": "96em" },
     extend: {
       colors: {
         brand: {

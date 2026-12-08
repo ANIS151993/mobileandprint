@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarCheck, Menu, Phone, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
@@ -14,6 +14,17 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { count } = useCart();
+  const bar = useRef<HTMLDivElement>(null);
+  // The open phone menu fills exactly the visible screen below the header,
+  // whatever the header's height, the browser toolbars or the text size.
+  const [menuH, setMenuH] = useState(0);
+  useEffect(() => {
+    if (!open) return;
+    const fit = () => setMenuH(Math.max(240, window.innerHeight - (bar.current?.getBoundingClientRect().bottom ?? 64)));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [open]);
 
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
@@ -24,6 +35,7 @@ export function SiteHeader() {
   }, []);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    document.body.toggleAttribute("data-menu-open", open);
   }, [open]);
 
   const active = (href: string) => path === href || path === href.replace(/\/$/, "");
@@ -32,28 +44,31 @@ export function SiteHeader() {
     <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "bg-white/85 shadow-[0_1px_0_rgba(15,30,69,.08)] backdrop-blur-xl" : "bg-white"}`}>
       {/* Top strip: today's hours and the phone, always at hand. */}
       <div className="hidden bg-brand-navy text-white sm:block">
-        <div className="container-x flex h-9 items-center justify-between text-xs">
-          <span className="text-white/70">
-            {SITE.address.line1}, {SITE.address.city} · Operated by {SITE.operator}
+        <div className="container-x flex min-h-[2.25rem] items-center justify-between gap-4 py-1 text-xs">
+          <span className="min-w-0 truncate text-white/70">
+            {SITE.address.line1}, {SITE.address.city}<span className="hidden lg:inline"> · Operated by {SITE.operator}</span>
           </span>
-          <a href={SITE.phoneHref} className="inline-flex items-center gap-1.5 font-semibold text-brand-yellow hover:text-white">
-            <Phone className="h-3.5 w-3.5" /> {SITE.phone}
-          </a>
+          <span className="flex shrink-0 items-center gap-4">
+            <OpenBadge dark compact />
+            <a href={SITE.phoneHref} className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-brand-yellow hover:text-white">
+              <Phone className="h-3.5 w-3.5" /> {SITE.phone}
+            </a>
+          </span>
         </div>
       </div>
 
-      <div className="container-x flex h-16 items-center justify-between gap-4 lg:h-[72px]">
+      <div ref={bar} className="container-x flex min-h-[4rem] items-center justify-between gap-3 lg:min-h-[4.5rem]">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Mobile & Print — home">
-          <img src="/images/mp-mark.png" alt="" className="h-10 w-auto lg:h-11" width={54} height={44} />
-          <img src="/images/mp-wordmark.png" alt="Mobile & Print" className="hidden h-5 w-auto sm:block lg:h-6" width={214} height={24} />
+          <img src="/images/mp-mark.png" alt="" className="h-10 w-auto shrink-0 lg:h-11" width={54} height={44} />
+          <img src="/images/mp-wordmark.png" alt="Mobile & Print" className="hidden h-5 w-auto sm:block xl:h-5 2xl:h-6" width={214} height={24} />
         </Link>
 
-        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
+        <nav className="hidden min-w-0 items-center xl:flex" aria-label="Main">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className={`relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition ${active(n.href) ? "text-brand-blue" : "text-slate-600 hover:text-brand-navy"}`}
+              className={`relative whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold 2xl:px-3 transition ${active(n.href) ? "text-brand-blue" : "text-slate-600 hover:text-brand-navy"}`}
             >
               {active(n.href) && (
                 <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-brand-blue/10" transition={{ type: "spring", bounce: 0.2, duration: 0.5 }} />
@@ -63,9 +78,8 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <OpenBadge className="hidden 2xl:inline-flex" />
-          <Link href="/cart/" aria-label={count ? `Basket, ${count} item${count === 1 ? "" : "s"}` : "Basket"} className="relative grid h-11 w-11 place-items-center rounded-full border border-slate-200 text-brand-navy hover:border-brand-blue hover:text-brand-blue">
+        <div className="flex shrink-0 items-center gap-2">
+          <Link href="/cart/" aria-label={count ? `Basket, ${count} item${count === 1 ? "" : "s"}` : "Basket"} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-slate-200 text-brand-navy hover:border-brand-blue hover:text-brand-blue">
             <ShoppingBag className="h-5 w-5" />
             {count > 0 && (
               <span className="absolute -right-1 -top-1 grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-brand-orange px-1 text-[11px] font-bold text-white">{count}</span>
@@ -74,13 +88,13 @@ export function SiteHeader() {
           <Link href="/book/" className="btn-primary hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex">
             <CalendarCheck className="h-4 w-4" /> Book a repair
           </Link>
-          <a href={SITE.phoneHref} className="grid h-11 w-11 place-items-center rounded-full bg-brand-blue text-white sm:hidden" aria-label={`Call ${SITE.phone}`}>
+          <a href={SITE.phoneHref} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-blue text-white sm:hidden" aria-label={`Call ${SITE.phone}`}>
             <Phone className="h-5 w-5" />
           </a>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 text-brand-navy xl:hidden"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-slate-200 text-brand-navy xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -96,7 +110,7 @@ export function SiteHeader() {
             id="mobile-nav"
             aria-label="Main"
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "calc(100dvh - 64px)" }}
+            animate={{ opacity: 1, height: menuH || "70vh" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
             className="overflow-y-auto border-t border-slate-100 bg-white xl:hidden"
