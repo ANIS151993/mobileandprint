@@ -35,6 +35,9 @@ export function SiteFooter() {
               </li>
             ))}
             <li><Link href="/book/" className="text-white/75 transition hover:text-white">Book a repair</Link></li>
+            <li><Link href="/devices/" className="text-white/75 transition hover:text-white">Devices we repair</Link></li>
+            <li><Link href="/status/" className="text-white/75 transition hover:text-white">Order &amp; booking status</Link></li>
+            <li><Link href="/contact/" className="text-white/75 transition hover:text-white">Contact</Link></li>
           </ul>
         </div>
 

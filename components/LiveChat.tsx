@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, MapPin, MessageCircle, Phone, Send, X } from "lucide-react";
 import { fetchChat, sendChat, startChat, type ChatMsg, type ChatSession } from "@/lib/api";
+import { Assistant } from "./Assistant";
 import { useOpenStatus, useStores } from "@/lib/useStore";
 import { SITE } from "@/lib/site";
 
@@ -33,6 +34,7 @@ export function LiveChat() {
   const { stores } = useStores();
   const status = useOpenStatus();
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"ai" | "store">("ai");
   const [session, setSession] = useState<ChatSession | null>(null);
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [closed, setClosed] = useState(false);
@@ -85,6 +87,8 @@ export function LiveChat() {
 
   useEffect(() => {
     if (open) setUnread(0);
+    if (open && (session || unread > 0)) setMode("store");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -139,7 +143,7 @@ export function LiveChat() {
       <motion.button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "Close chat" : "Chat with the store"}
+        aria-label={open ? "Close chat" : "Chat with us"}
         className="fixed bottom-5 right-5 z-[60] grid h-14 w-14 place-items-center rounded-full bg-brand-orange text-white shadow-xl shadow-brand-orange/40 outline-none focus-visible:ring-4 focus-visible:ring-brand-orange/40"
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.95 }}
@@ -162,17 +166,32 @@ export function LiveChat() {
             transition={{ type: "spring", stiffness: 260, damping: 24 }}
             className="fixed inset-x-3 bottom-24 z-[60] flex max-h-[min(36rem,calc(100dvh-8rem))] flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:right-5 sm:w-[23rem]"
           >
-            <header className="relative overflow-hidden bg-brand-navy px-5 py-4 text-white">
+            <header className="relative overflow-hidden bg-brand-navy px-5 pb-3 pt-4 text-white">
               <div aria-hidden className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-blue/60 blur-2xl" />
-              <p className="relative text-xs font-bold uppercase tracking-widest text-brand-yellow">Live chat</p>
-              <p className="h-display relative mt-1 text-lg">{storeName}</p>
+              <p className="h-display relative text-lg">{mode === "ai" ? "How can we help?" : storeName}</p>
               <p className="relative mt-1 flex items-center gap-1.5 text-xs text-white/70">
                 <span className={`h-2 w-2 rounded-full ${status?.open ? "bg-emerald-400" : "bg-slate-400"}`} />
-                {status?.open ? "We're in the shop now — send us a message." : "We're closed now — we'll reply when we open."}
+                {status?.open ? "We're in the shop now." : "We're closed now — we'll reply when we open."}
               </p>
+              <div role="tablist" className="relative mt-3 grid grid-cols-2 gap-1 rounded-xl bg-white/10 p-1">
+                {([["ai", "Instant answers"], ["store", "Talk to the store"]] as const).map(([k, label]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === k}
+                    onClick={() => setMode(k)}
+                    className={`rounded-lg py-1.5 text-xs font-bold transition ${mode === k ? "bg-white text-brand-navy" : "text-white/75 hover:text-white"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </header>
 
-            {!session ? (
+            {mode === "ai" ? (
+              <Assistant onHandoff={() => setMode("store")} />
+            ) : !session ? (
               <form onSubmit={begin} className="space-y-3 overflow-y-auto p-5">
                 <p className="text-sm text-slate-600">Ask about a repair, a print job or anything in stock. A real person at the store answers.</p>
                 {stores.length > 1 && (

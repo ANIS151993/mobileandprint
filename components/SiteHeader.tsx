@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarCheck, Menu, Phone, X } from "lucide-react";
+import { CalendarCheck, Menu, Phone, ShoppingBag, X } from "lucide-react";
+import { useCart } from "@/lib/cart";
 import { NAV, SITE } from "@/lib/site";
 import { OpenBadge } from "./OpenBadge";
 
@@ -12,6 +13,7 @@ export function SiteHeader() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { count } = useCart();
 
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
@@ -63,6 +65,12 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <OpenBadge className="hidden 2xl:inline-flex" />
+          <Link href="/cart/" aria-label={count ? `Basket, ${count} item${count === 1 ? "" : "s"}` : "Basket"} className="relative grid h-11 w-11 place-items-center rounded-full border border-slate-200 text-brand-navy hover:border-brand-blue hover:text-brand-blue">
+            <ShoppingBag className="h-5 w-5" />
+            {count > 0 && (
+              <span className="absolute -right-1 -top-1 grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-brand-orange px-1 text-[11px] font-bold text-white">{count}</span>
+            )}
+          </Link>
           <Link href="/book/" className="btn-primary hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex">
             <CalendarCheck className="h-4 w-4" /> Book a repair
           </Link>

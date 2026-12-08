@@ -158,5 +158,138 @@ export function fetchChat(s: ChatSession, after: string | null): Promise<{ statu
   return rpc("chat_fetch", { p_thread: s.thread_id, p_token: s.token, p_after: after });
 }
 
+/* ---------- Online shop ---------- */
+
+export interface Product {
+  item_id: string;
+  sku: string;
+  name: string;
+  full_name: string;
+  description: string | null;
+  brand: string | null;
+  images: string[] | null;
+  price: number;
+  grade: string;
+  category_slug: string;
+  category_name: string;
+  department: string;
+  category_sort: number;
+  stock_quantity: number;
+}
+
+let shopCache: Promise<Product[]> | null = null;
+export function loadShop(): Promise<Product[]> {
+  shopCache ??= rpc<Product[]>("shop_catalogue", { p_company_code: COMPANY_CODE })
+    .then((rows) => rows.map((r) => ({ ...r, price: Number(r.price) })))
+    .catch((e) => {
+      shopCache = null;
+      throw e;
+    });
+  return shopCache;
+}
+
+export interface ShopSettings {
+  is_accepting_orders: boolean;
+  delivery_enabled: boolean;
+  pickup_enabled: boolean;
+  shipping_fee: number;
+  free_shipping_over: number | null;
+  delivery_note: string;
+  pickup_note: string;
+}
+
+export async function loadShopSettings(): Promise<ShopSettings | null> {
+  const rows = await get<ShopSettings[]>(`public_shop_settings?select=*&company_code=eq.${COMPANY_CODE}`);
+  const r = rows[0];
+  return r ? { ...r, shipping_fee: Number(r.shipping_fee), free_shipping_over: r.free_shipping_over == null ? null : Number(r.free_shipping_over) } : null;
+}
+
+export interface OrderInput {
+  customer: { name: string; email: string; phone: string; address1?: string; address2?: string; city?: string; state?: string; zip?: string; notes?: string };
+  lines: { item_id: string; quantity: number }[];
+  fulfilment: "delivery" | "pickup";
+  payment: "cash_on_delivery" | "card_on_delivery" | "pay_at_pickup";
+  pickupStoreId: string | null;
+}
+
+export async function placeOrder(o: OrderInput): Promise<{ number: string; total: number }> {
+  const rows = await rpc<{ new_order_number: string; order_total: number }[]>("place_web_order", {
+    p_customer: o.customer,
+    p_lines: o.lines,
+    p_payment_method: o.payment,
+    p_company_code: COMPANY_CODE,
+    p_fulfilment: o.fulfilment,
+    p_pickup_store_id: o.pickupStoreId,
+  });
+  const r = rows[0];
+  if (!r) throw new Error("The order could not be placed.");
+  return { number: r.new_order_number, total: Number(r.order_total) };
+}
+
+export interface OrderStatus {
+  order_number: string;
+  status: "placed" | "packing" | "shipped" | "delivered" | "cancelled";
+  placed_at: string;
+  fulfilment: "delivery" | "pickup";
+  pickup_store: string | null;
+  pickup_address: string | null;
+  subtotal: number;
+  shipping_fee: number;
+  total: number;
+  payment_method: string;
+  tracking_note: string | null;
+  cancelled_reason: string | null;
+  lines: { name: string; quantity: number; line_total: number }[];
+}
+
+export function lookupOrder(number: string, contact: string): Promise<OrderStatus | null> {
+  return rpc<OrderStatus | null>("order_status_lookup", { p_order_number: number, p_contact: contact });
+}
+
+export interface BookingStatus {
+  reference: string;
+  status: "pending" | "replied" | "confirmed" | "declined" | "completed";
+  store: string | null;
+  store_phone: string | null;
+  preferred_at: string | null;
+  issue: string;
+  reply: string | null;
+  created_at: string;
+}
+
+export function lookupBooking(ref: string, contact: string): Promise<BookingStatus | null> {
+  return rpc<BookingStatus | null>("appointment_status_lookup", { p_ref: ref, p_contact: contact });
+}
+
+/* ---------- Assistant ---------- */
+
+const ASSISTANT = process.env.NEXT_PUBLIC_ASSISTANT_URL ?? "https://wefixallusa.com/api/mp-chat";
+
+/** Streams the assistant's answer, calling onText with the text so far. */
+export async function askAssistant(
+  messages: { role: "user" | "assistant"; content: string }[],
+  onText: (soFar: string) => void,
+): Promise<string> {
+  const res = await fetch(ASSISTANT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages }),
+  });
+  if (!res.ok || !res.body) {
+    const t = await res.text().catch(() => "");
+    throw new Error(t || "The assistant is not available right now.");
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let out = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    out += dec.decode(value, { stream: true });
+    onText(out);
+  }
+  return out;
+}
+
 export const money = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });

@@ -157,7 +157,10 @@ export function BookingForm() {
           <p className="flex gap-2"><Smartphone className="h-4 w-4 shrink-0 text-brand-blue" /> {device}{repair ? ` · ${repair}` : ""}</p>
           <p className="mt-2 flex gap-2"><MapPin className="h-4 w-4 shrink-0 text-brand-blue" /> {SITE.address.line1}, {SITE.address.city}</p>
         </div>
-        <p className="mt-6 text-xs text-slate-400">Reference: {status.ref.slice(0, 8).toUpperCase()}</p>
+        <p className="mt-6 text-sm text-slate-500">
+          Your booking reference: <span className="font-bold tracking-wider text-brand-navy">{status.ref.replace(/-/g, "").slice(0, 8).toUpperCase()}</span>
+        </p>
+        <a href={`/status/?booking=${status.ref.replace(/-/g, "").slice(0, 8).toUpperCase()}`} className="mt-2 inline-block text-sm font-semibold text-brand-blue hover:underline">Check its status any time →</a>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link href="/" className="btn-blue">Back to home</Link>
           <Link href="/cafe/" className="btn-outline">See the coffee menu</Link>

@@ -50,8 +50,9 @@ export const DEFAULT_HOURS: Hours = {
 export const NAV = [
   { href: "/repairs/", label: "Phone Repair" },
   { href: "/print/", label: "Print & Copy" },
+  { href: "/shop/", label: "Shop" },
   { href: "/office/", label: "Office & Accessories" },
   { href: "/cafe/", label: "Coffee" },
   { href: "/about/", label: "About" },
-  { href: "/contact/", label: "Visit" },
+  { href: "/locations/", label: "Locations" },
 ] as const;
