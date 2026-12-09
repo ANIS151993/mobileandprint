@@ -4,15 +4,18 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { CalendarCheck, Check, Loader2, Package, Search, Store, Truck, Wrench, X } from "lucide-react";
-import { lookupBooking, lookupOrder, money, type BookingStatus, type OrderStatus } from "@/lib/api";
+import { lookupBooking, lookupOrder, lookupRepair, money, type BookingStatus, type OrderStatus, type RepairStatus } from "@/lib/api";
 import { SITE } from "@/lib/site";
 
-type Tab = "order" | "booking";
+type Tab = "order" | "booking" | "repair";
 
 const ORDER_STEPS = {
   delivery: [["placed", "Order placed"], ["packing", "Being packed"], ["shipped", "On its way"], ["delivered", "Delivered"]],
   pickup: [["placed", "Order placed"], ["packing", "Being prepared"], ["shipped", "Ready for pickup"], ["delivered", "Collected"]],
 } as const;
+
+const REPAIR_STEPS = [["in_repair", "In the shop"], ["ready", "Ready to collect"], ["collected", "Collected"]] as const;
+const day = (v: string) => new Date(v.length === 10 ? `${v}T12:00:00` : v).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 const BOOKING_LABEL: Record<BookingStatus["status"], string> = {
   pending: "Received — we'll be in touch",
@@ -22,26 +25,32 @@ const BOOKING_LABEL: Record<BookingStatus["status"], string> = {
   completed: "Completed",
 };
 
-/** Look up an order (number + phone or email) or a repair booking (reference + phone or email). */
+/** Look up a repair (ticket + phone or email), a repair booking (reference + phone or email) or an order. */
 export function StatusClient() {
-  const [tab, setTab] = useState<Tab>("order");
+  const [tab, setTab] = useState<Tab>("repair");
   const [ref, setRef] = useState("");
   const [contact, setContact] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<OrderStatus | null>(null);
   const [booking, setBooking] = useState<BookingStatus | null>(null);
+  const [repair, setRepair] = useState<RepairStatus | null>(null);
 
   const run = async (t: Tab, r: string, c: string) => {
     setBusy(true);
     setError(null);
     setOrder(null);
     setBooking(null);
+    setRepair(null);
     try {
       if (t === "order") {
         const o = await lookupOrder(r.trim(), c.trim());
         if (!o) setError("We couldn't find that order. Check the number and use the phone or email you ordered with.");
         setOrder(o);
+      } else if (t === "repair") {
+        const rep = await lookupRepair(r.trim(), c.trim());
+        if (!rep) setError("We couldn't find that repair. Check the 8-character ticket number on your receipt and use the phone or email you gave us.");
+        setRepair(rep);
       } else {
         const b = await lookupBooking(r.trim(), c.trim());
         if (!b) setError("We couldn't find that booking. Check the reference and use the phone or email you booked with.");
@@ -58,29 +67,31 @@ export function StatusClient() {
     const q = new URLSearchParams(window.location.search);
     const o = q.get("order");
     const b = q.get("booking");
+    const rp = q.get("repair");
     const c = q.get("c") ?? "";
-    if (o || b) {
-      const t: Tab = o ? "order" : "booking";
+    const v = o ?? b ?? rp;
+    if (v) {
+      const t: Tab = o ? "order" : b ? "booking" : "repair";
       setTab(t);
-      setRef((o ?? b)!);
+      setRef(v);
       setContact(c);
-      if (c) void run(t, (o ?? b)!, c);
+      if (c) void run(t, v, c);
     }
   }, []);
 
   return (
     <div className="mx-auto max-w-3xl">
       <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-card sm:p-8">
-        <div role="tablist" className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
-          {([["order", "Online order", Package], ["booking", "Repair booking", Wrench]] as const).map(([k, label, Icon]) => (
+        <div role="tablist" className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-100 p-1.5">
+          {([["repair", "Repair", Wrench], ["booking", "Booking", CalendarCheck], ["order", "Order", Package]] as const).map(([k, label, Icon]) => (
             <button
               key={k}
               role="tab"
               aria-selected={tab === k}
-              onClick={() => { setTab(k); setError(null); setOrder(null); setBooking(null); }}
-              className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold transition ${tab === k ? "bg-white text-brand-navy shadow" : "text-slate-500"}`}
+              onClick={() => { setTab(k); setError(null); setOrder(null); setBooking(null); setRepair(null); }}
+              className={`flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-1 py-2.5 text-sm font-bold transition ${tab === k ? "bg-white text-brand-navy shadow" : "text-slate-500"}`}
             >
-              <Icon className="h-4 w-4" /> {label}
+              <Icon className="h-4 w-4 shrink-0" /> {label}
             </button>
           ))}
         </div>
@@ -89,7 +100,7 @@ export function StatusClient() {
           className="mt-5 grid gap-4 sm:grid-cols-[1fr,1fr,auto] sm:items-end"
         >
           <label>
-            <span className="label">{tab === "order" ? "Order number" : "Booking reference"}</span>
+            <span className="label">{tab === "order" ? "Order number" : tab === "booking" ? "Booking reference" : "Ticket number"}</span>
             <input required value={ref} onChange={(e) => setRef(e.target.value)} placeholder={tab === "order" ? "MP-26-00012" : "e.g. 3F9A1C2B"} className="field uppercase" />
           </label>
           <label>
@@ -138,6 +149,51 @@ export function StatusClient() {
             ))}
             <li className="flex justify-between gap-3 pt-2 font-bold text-brand-navy"><span>Total</span><span className="tabular-nums">{money(Number(order.total))}</span></li>
           </ul>
+        </motion.div>
+      )}
+
+      {repair && (
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-6 rounded-[28px] border border-slate-200 bg-white p-5 shadow-card sm:p-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="h-display text-2xl text-brand-navy">Repair {repair.reference}</h2>
+            <p className="text-sm text-slate-500">Dropped off {day(repair.received_at)}</p>
+          </div>
+          {repair.status === "cancelled" ? (
+            <p className="mt-5 flex items-start gap-2 rounded-2xl bg-slate-100 p-4 text-sm text-slate-700"><X className="h-5 w-5 shrink-0 text-brand-red" /> This repair ticket was cancelled.</p>
+          ) : (
+            <ol className="mt-6 grid grid-cols-3 gap-2">
+              {REPAIR_STEPS.map(([k, label], n) => {
+                const at = REPAIR_STEPS.findIndex(([x]) => x === repair.status);
+                const on = n <= at;
+                return (
+                  <li key={k} className="text-center">
+                    <span className={`mx-auto grid h-9 w-9 place-items-center rounded-full ${on ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-400"}`}>
+                      {on ? <Check className="h-4 w-4" /> : n + 1}
+                    </span>
+                    <span className={`mt-2 block text-[11px] font-semibold leading-tight sm:text-xs ${on ? "text-brand-navy" : "text-slate-400"}`}>{label}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
+            {repair.device && <div><dt className="text-slate-400">Device</dt><dd className="font-semibold text-brand-navy">{repair.device}</dd></div>}
+            {repair.work && <div><dt className="text-slate-400">Work</dt><dd className="text-slate-700">{repair.work}</dd></div>}
+            {repair.amount_due != null && <div><dt className="text-slate-400">Amount due</dt><dd className="font-semibold text-brand-navy">{money(Number(repair.amount_due))} <span className="font-normal text-slate-500">plus tax where it applies</span></dd></div>}
+            {repair.collected_at && <div><dt className="text-slate-400">Collected</dt><dd className="text-slate-700">{day(repair.collected_at)}{repair.paid != null ? ` · paid ${money(Number(repair.paid))}` : ""}</dd></div>}
+            {repair.status === "collected" && (
+              <div><dt className="text-slate-400">Warranty</dt><dd className="text-slate-700">
+                {repair.warranty_expires
+                  ? new Date(`${repair.warranty_expires}T23:59:59`) >= new Date() ? `Until ${day(repair.warranty_expires)}` : `Ended ${day(repair.warranty_expires)}`
+                  : "None on this repair"}
+              </dd></div>
+            )}
+          </dl>
+          <p className="mt-5 flex items-start gap-2 text-sm text-slate-600">
+            <Store className="h-5 w-5 shrink-0 text-brand-orange" />
+            {repair.store ?? SITE.name}{repair.store_address ? `, ${repair.store_address}` : ""} ·{" "}
+            <a href={repair.store_phone ? `tel:${repair.store_phone.replace(/[^\d+]/g, "")}` : SITE.phoneHref} className="font-semibold text-brand-blue">{repair.store_phone ?? SITE.phone}</a>
+          </p>
         </motion.div>
       )}
 

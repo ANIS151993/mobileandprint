@@ -340,6 +340,28 @@ export function lookupBooking(ref: string, contact: string): Promise<BookingStat
   return rpc<BookingStatus | null>("appointment_status_lookup", { p_ref: ref, p_contact: contact });
 }
 
+export interface RepairStatus {
+  reference: string;
+  status: "in_repair" | "ready" | "collected" | "cancelled";
+  device: string | null;
+  work: string | null;
+  store: string | null;
+  store_phone: string | null;
+  store_address: string | null;
+  received_at: string;
+  ready_at: string | null;
+  collected_at: string | null;
+  amount_due: number | null;
+  paid: number | null;
+  warranty_expires: string | null;
+  warranty_days: number | null;
+}
+
+/** A repair in the shop: the 8-character ticket number plus the phone or email on it. */
+export function lookupRepair(ref: string, contact: string): Promise<RepairStatus | null> {
+  return rpc<RepairStatus | null>("repair_status_lookup", { p_ref: ref, p_contact: contact });
+}
+
 /* ---------- Assistant ---------- */
 
 const ASSISTANT = process.env.NEXT_PUBLIC_ASSISTANT_URL ?? "https://wefixallusa.com/api/mp-chat";
