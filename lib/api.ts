@@ -128,6 +128,32 @@ export function submitBooking(b: BookingInput): Promise<string> {
   });
 }
 
+/** The store's free booking slots (admin "Booking hours"), or null when the store doesn't use them. */
+export interface SlotDay { date: string; slots: { at: string; label: string }[] }
+export function loadBookingSlots(storeId: string): Promise<SlotDay[] | null> {
+  return rpc<SlotDay[] | null>("booking_slots", { p_store_id: storeId });
+}
+
+/* ---------- Approve a new price, rate a visit (links from emails) ---------- */
+
+export interface QuoteView {
+  brand: string; company: string; store: string; phone: string | null; reference: string; device: string | null;
+  note: string; price_before: number; price_after: number;
+  status: "pending" | "approved" | "declined" | "cancelled" | "expired";
+  expires_at: string; responded_at: string | null; first_name: string;
+}
+export const viewQuote = (token: string) => rpc<QuoteView | null>("quote_view", { p_token: token });
+export const answerQuote = (token: string, approve: boolean, note: string | null) =>
+  rpc<QuoteView>("quote_respond", { p_token: token, p_approve: approve, p_note: note });
+
+export interface RateView {
+  brand: string; company: string; store: string | null; device: string | null; order: string | null;
+  score: number | null; comment: string | null; google_url: string | null; open: boolean;
+}
+export const viewRating = (token: string) => rpc<RateView | null>("rate_view", { p_token: token });
+export const submitRating = (token: string, score: number, comment: string | null) =>
+  rpc<RateView>("rate_submit", { p_token: token, p_score: score, p_comment: comment });
+
 /* ---------- Live chat ---------- */
 
 export interface ChatMsg {

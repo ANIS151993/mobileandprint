@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, Clock, Loader2, Lock, MapPin, Send, Smartphone, User, Wrench } from "lucide-react";
-import { loadRepairTypes, submitBooking, type RepairType } from "@/lib/api";
+import { loadBookingSlots, loadRepairTypes, submitBooking, type RepairType, type SlotDay } from "@/lib/api";
 import { parseRange } from "@/lib/hours";
 import { DAYS, SITE, type DayKey } from "@/lib/site";
 import { useStores } from "@/lib/useStore";
@@ -66,14 +66,28 @@ export function BookingForm() {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  // When the shop takes slot bookings (set in the admin), its free slots come
+  // from the server and a taken time can't be booked twice; otherwise the
+  // times are worked out here from the opening hours.
+  const [server, setServer] = useState<SlotDay[] | null>(null);
+  const reloadSlots = () => { if (main.id) loadBookingSlots(main.id).then(setServer).catch(() => setServer(null)); };
 
   useEffect(() => {
     loadRepairTypes().then((t) => setTypes(t.filter((x) => x.key !== "labour"))).catch(() => {});
   }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(reloadSlots, [main.id]);
 
   // The next 14 days the shop is open.
   const days = useMemo(() => {
     const out: { value: string; label: string; open: boolean }[] = [];
+    if (server) {
+      return server.map((d) => {
+        const i = [0, 1].find((n) => shopDate(n) === d.date);
+        const [, m, dd] = d.date.split("-").map(Number);
+        return { value: d.date, label: `${i === 0 ? "Today" : i === 1 ? "Tomorrow" : weekday(d.date)} ${m}/${dd}`, open: d.slots.length > 0 };
+      });
+    }
     for (let i = 0; i < 21 && out.filter((d) => d.open).length < 14; i++) {
       const v = shopDate(i);
       const wd = weekday(v);
@@ -82,10 +96,11 @@ export function BookingForm() {
       out.push({ value: v, label: `${i === 0 ? "Today" : i === 1 ? "Tomorrow" : wd} ${m}/${d}`, open });
     }
     return out;
-  }, [main]);
+  }, [main, server]);
 
   const timeSlots = useMemo(() => {
     if (!date) return [];
+    if (server) return server.find((d) => d.date === date)?.slots.map((s) => s.at) ?? [];
     const all = slots(parseRange(main.hours[weekday(date)]));
     if (date !== shopDate(0)) return all;
     // Today: only slots at least an hour away.
@@ -96,7 +111,8 @@ export function BookingForm() {
       const [sh, sm] = s.split(":").map(Number);
       return sh * 60 + sm >= cutoff;
     });
-  }, [date, main]);
+  }, [date, main, server]);
+  const timeLabel = (t: string) => server?.flatMap((d) => d.slots).find((s) => s.at === t)?.label ?? label12(t);
 
   useEffect(() => setTime(""), [date]);
 
@@ -132,18 +148,23 @@ export function BookingForm() {
         email: email || null,
         zipcode,
         issue,
-        preferredAt: date && time ? toInstant(date, time) : null,
+        preferredAt: date && time ? (server ? time : toInstant(date, time)) : null,
         storeId: main.id || null,
       });
       setStatus({ kind: "done", ref });
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && /taken/i.test(err.message)) {
+        setTime("");
+        reloadSlots();
+        return setStatus({ kind: "error", message: "Sorry, that time has just been taken. Please pick another." });
+      }
       setStatus({ kind: "error", message: `We couldn't send that just now. Please try again, or call us at ${SITE.phone}.` });
     }
   }
 
   if (status.kind === "done") {
-    const when = date && time ? `${days.find((d) => d.value === date)?.label ?? date} at ${label12(time)}` : null;
+    const when = date && time ? `${days.find((d) => d.value === date)?.label ?? date} at ${timeLabel(time)}` : null;
     return (
       <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mx-auto max-w-2xl rounded-[28px] border border-slate-200 bg-white p-8 text-center shadow-card sm:p-12">
         <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", delay: 0.1 }} className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-50 text-emerald-600">
@@ -263,7 +284,7 @@ export function BookingForm() {
                         aria-pressed={time === t}
                         className={`rounded-xl border px-2 py-2 text-xs font-semibold tabular-nums transition ${time === t ? "border-brand-orange bg-brand-orange text-white" : "border-slate-200 text-slate-600 hover:border-brand-orange hover:text-brand-orange"}`}
                       >
-                        {label12(t)}
+                        {timeLabel(t)}
                       </button>
                     ))}
                   </div>
