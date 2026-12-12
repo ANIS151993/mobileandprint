@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarCheck, Menu, Phone, ShoppingBag, X } from "lucide-react";
+import { CalendarCheck, MapPin, Menu, Navigation, Phone, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { NAV, SITE } from "@/lib/site";
 import { OpenBadge } from "./OpenBadge";
@@ -45,8 +45,13 @@ export function SiteHeader() {
       {/* Top strip: today's hours and the phone, always at hand. */}
       <div className="hidden bg-brand-navy text-white sm:block">
         <div className="container-x flex min-h-[2.25rem] items-center justify-between gap-4 py-1 text-xs">
-          <span className="min-w-0 truncate text-white/70">
-            {SITE.address.line1}, {SITE.address.city}<span className="hidden lg:inline"> · Operated by {SITE.operator}</span>
+          <span className="flex min-w-0 items-center gap-1 truncate text-white/70">
+            <a href={SITE.mapsUrl} target="_blank" rel="noopener" title="Open in Google Maps"
+              className="inline-flex min-w-0 items-center gap-1.5 truncate font-semibold text-white underline decoration-brand-yellow/60 underline-offset-4 hover:text-brand-yellow hover:decoration-brand-yellow">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-yellow" />
+              <span className="truncate">{SITE.address.line1}, {SITE.address.city}</span>
+            </a>
+            <span className="hidden whitespace-nowrap lg:inline"> · Operated by {SITE.operator}</span>
           </span>
           <span className="flex shrink-0 items-center gap-4">
             <OpenBadge dark compact />
@@ -58,9 +63,10 @@ export function SiteHeader() {
       </div>
 
       <div ref={bar} className="container-x flex min-h-[4rem] items-center justify-between gap-3 lg:min-h-[4.5rem]">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Mobile & Print — home">
-          <img src="/images/mp-mark.png" alt="" className="h-10 w-auto shrink-0 lg:h-11" width={54} height={44} />
+        <Link href="/" className="flex min-w-0 shrink items-center gap-2 sm:gap-2.5" aria-label="Mobile & Print — home">
+          <img src="/images/mp-mark.png" alt="" className="h-9 w-auto shrink-0 sm:h-10 lg:h-11" width={54} height={44} />
           <img src="/images/mp-wordmark.png" alt="Mobile & Print" className="hidden h-5 w-auto sm:block xl:h-5 2xl:h-6" width={214} height={24} />
+          <span className="whitespace-nowrap text-[15px] font-extrabold leading-none tracking-tight text-brand-blue sm:hidden" aria-hidden="true">Mobile &amp; Print</span>
         </Link>
 
         <nav className="hidden min-w-0 items-center xl:flex" aria-label="Main">
@@ -78,8 +84,8 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <Link href="/cart/" aria-label={count ? `Basket, ${count} item${count === 1 ? "" : "s"}` : "Basket"} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-slate-200 text-brand-navy hover:border-brand-blue hover:text-brand-blue">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <Link href="/cart/" aria-label={count ? `Basket, ${count} item${count === 1 ? "" : "s"}` : "Basket"} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-slate-200 text-brand-navy hover:border-brand-blue hover:text-brand-blue sm:h-11 sm:w-11">
             <ShoppingBag className="h-5 w-5" />
             {count > 0 && (
               <span className="absolute -right-1 -top-1 grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-brand-orange px-1 text-[11px] font-bold text-white">{count}</span>
@@ -88,13 +94,16 @@ export function SiteHeader() {
           <Link href="/book/" className="btn-primary hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex">
             <CalendarCheck className="h-4 w-4" /> Book a repair
           </Link>
-          <a href={SITE.phoneHref} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-blue text-white sm:hidden" aria-label={`Call ${SITE.phone}`}>
+          <a href={SITE.directionsUrl} target="_blank" rel="noopener" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-yellow text-brand-navy sm:hidden" aria-label="Directions to the store">
+            <Navigation className="h-5 w-5" />
+          </a>
+          <a href={SITE.phoneHref} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-blue text-white sm:hidden" aria-label={`Call ${SITE.phone}`}>
             <Phone className="h-5 w-5" />
           </a>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-slate-200 text-brand-navy xl:hidden"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-slate-200 text-brand-navy sm:h-11 sm:w-11 xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}

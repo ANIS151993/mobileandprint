@@ -21,6 +21,7 @@ export const SITE = {
   },
   timeZone: "America/Los_Angeles",
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=1415+18th+Street+Suite+120+Bakersfield+CA+93301",
+  directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=1415+18th+Street+Suite+120+Bakersfield+CA+93301",
   mapsEmbed: "https://maps.google.com/maps?q=1415%2018th%20Street%2C%20Suite%20120%2C%20Bakersfield%2C%20CA%2093301&z=16&output=embed",
   developer: { name: "Md Anisur Rahman Chowdhury", url: "https://marcbd.com" },
 } as const;

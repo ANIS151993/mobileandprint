@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { CalendarCheck, Check, Loader2, Package, Search, Store, Truck, Wrench, X } from "lucide-react";
 import { lookupBooking, lookupOrder, lookupRepair, money, type BookingStatus, type OrderStatus, type RepairStatus } from "@/lib/api";
 import { SITE } from "@/lib/site";
+import { RepairNotes } from "./RepairNotes";
 
 type Tab = "order" | "booking" | "repair";
 
@@ -194,6 +195,7 @@ export function StatusClient() {
             {repair.store ?? SITE.name}{repair.store_address ? `, ${repair.store_address}` : ""} ·{" "}
             <a href={repair.store_phone ? `tel:${repair.store_phone.replace(/[^\d+]/g, "")}` : SITE.phoneHref} className="font-semibold text-brand-blue">{repair.store_phone ?? SITE.phone}</a>
           </p>
+          <RepairNotes key={repair.reference} reference={repair.reference} contact={contact} initial={repair.messages ?? []} canWrite={!!repair.can_message} />
         </motion.div>
       )}
 

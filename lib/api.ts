@@ -381,6 +381,16 @@ export interface RepairStatus {
   paid: number | null;
   warranty_expires: string | null;
   warranty_days: number | null;
+  /** Notes between the customer and the store. */
+  messages?: RepairMessage[];
+  can_message?: boolean;
+}
+
+export interface RepairMessage { from: "you" | "store"; body: string; at: string }
+
+/** A note to the store about a repair; returns the whole thread. */
+export function sendRepairNote(ref: string, contact: string, body: string): Promise<RepairMessage[]> {
+  return rpc<RepairMessage[]>("repair_message_from_customer", { p_ref: ref, p_contact: contact, p_body: body });
 }
 
 /** A repair in the shop: the 8-character ticket number plus the phone or email on it. */
