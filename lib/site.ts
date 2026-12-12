@@ -11,8 +11,8 @@ export const SITE = {
     "Mobile & Print is a one-stop shop in downtown Bakersfield for everyday tech, printing and office needs: cell phone repair, phone accessories, printing, copying and scanning, office supplies, and fresh coffee — all under one roof.",
   url: "https://mobileandprint.com",
   operator: "T A Infrastructure Inc.",
-  phone: "(747) 206-3611",
-  phoneHref: "tel:+17472063611",
+  phone: "(661) 516-4190",
+  phoneHref: "tel:+16615164190",
   address: {
     line1: "1415 18th Street, Suite 120",
     city: "Bakersfield",
@@ -42,8 +42,8 @@ export const DEFAULT_HOURS: Hours = {
   Tue: "8 AM – 5 PM",
   Wed: "8 AM – 5 PM",
   Thu: "8 AM – 5 PM",
-  Fri: "8 AM – 6 PM",
-  Sat: "11 AM – 6 PM",
+  Fri: "8 AM – 8 PM",
+  Sat: "11 AM – 8 PM",
   Sun: "Closed",
 };
 

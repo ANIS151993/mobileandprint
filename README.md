@@ -2,8 +2,8 @@
 
 The website for **Mobile & Print**, a one-stop shop in downtown Bakersfield for everyday tech, printing and office needs: cell phone repair, phone accessories, printing, copying and scanning, office supplies, and fresh coffee and beverages.
 
-📍 1415 18th Street, Suite 120, Bakersfield, CA 93301 · 📞 (747) 206-3611
-🕒 Mon–Thu 8 AM–5 PM · Fri 8 AM–6 PM · Sat 11 AM–6 PM · Sun Closed
+📍 1415 18th Street, Suite 120, Bakersfield, CA 93301 · 📞 (661) 516-4190
+🕒 Mon–Thu 8 AM–5 PM · Fri 8 AM–8 PM · Sat 11 AM–8 PM · Sun Closed
 
 Mobile & Print is operated by **T A Infrastructure Inc.**
 

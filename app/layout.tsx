@@ -39,7 +39,7 @@ const jsonLd = {
   name: SITE.name,
   description: SITE.description,
   url: SITE.url,
-  telephone: "+1-747-206-3611",
+  telephone: "+1-661-516-4190",
   image: `${SITE.url}/og.jpg`,
   logo: `${SITE.url}/icon.png`,
   address: {
@@ -53,8 +53,8 @@ const jsonLd = {
   parentOrganization: { "@type": "Organization", name: SITE.operator },
   openingHoursSpecification: [
     { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"], opens: "08:00", closes: "17:00" },
-    { "@type": "OpeningHoursSpecification", dayOfWeek: "Friday", opens: "08:00", closes: "18:00" },
-    { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "11:00", closes: "18:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: "Friday", opens: "08:00", closes: "20:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "11:00", closes: "20:00" },
   ],
   hasMap: SITE.mapsUrl,
   areaServed: "Bakersfield, CA",

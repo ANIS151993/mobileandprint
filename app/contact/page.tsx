@@ -6,7 +6,7 @@ import { ADDRESS_ONE_LINE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Visit Us — Hours & Directions",
-  description: `Mobile & Print, ${ADDRESS_ONE_LINE}. Open Mon–Thu 8 AM–5 PM, Fri 8 AM–6 PM, Sat 11 AM–6 PM. Call (747) 206-3611.`,
+  description: `Mobile & Print, ${ADDRESS_ONE_LINE}. Open Mon–Thu 8 AM–5 PM, Fri 8 AM–8 PM, Sat 11 AM–8 PM. Call (661) 516-4190.`,
   alternates: { canonical: "/contact/" },
 };
 
